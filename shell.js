@@ -19,7 +19,9 @@ class ScanQueue {
   async drain(maxMs) { const t0 = Date.now(); while ((this.items.length || this.busy) && Date.now() - t0 < (maxMs || 20000)) { this.kick(0); await new Promise(r => setTimeout(r, 250)); } return !this.items.length; }
 }
 
-const NAV_ORDER = ['home', 'lookup', 'compare', 'receiving', 'returns', 'picking', 'handover', 'courier', 'count', 'exceptions', 'adjustments', 'performance', 'import', 'ask', 'config', 'users', 'settings'];
+const NAV_ORDER = ['home', 'picking', 'receiving', 'returns', 'handover', 'courier', 'money', 'lookup', 'compare', 'exceptions', 'adjustments', 'performance', 'import', 'ask', 'config', 'users', 'settings'];
+const NAV_PRIMARY = ['home', 'picking', 'receiving', 'returns', 'courier', 'lookup'];
+const NAV_GROUPS = [['grp_ops', ['picking', 'receiving', 'returns', 'handover']], ['grp_track', ['money', 'courier', 'lookup', 'compare', 'exceptions', 'performance']], ['grp_admin', ['adjustments', 'import', 'ask', 'config', 'users', 'settings']]];
 const Routes = {};   // name -> { perm, icon, label, view(main, param) -> cleanup? }
 const Shell = {
   cleanup: null, main: null,
@@ -32,14 +34,18 @@ const Shell = {
     if (!App.token || !App.user) return root.append(Login());
     const r = this.route(), def = Routes[r.name] || Routes.home;
     if (def.perm && !can(def.perm)) { this.go('home'); return; }
-    const nav = h('nav', { class: 'nav', 'aria-label': 'main' }, NAV_ORDER.filter(k => Routes[k]).filter(k => Routes[k].nav !== false && (!Routes[k].perm || can(Routes[k].perm))).map(k => {
-      const d = Routes[k]; return h('a', { href: '#/' + k, class: 'nav-i' + (k === (Routes[r.name] ? r.name : 'home') ? ' on' : '') }, icon(d.icon, 22), h('span', null, t(d.label || k)));
-    }), App.lookerUrl && can('dashboard') ? h('a', { href: App.lookerUrl, target: '_blank', rel: 'noopener', class: 'nav-i' }, icon('chart', 22), h('span', null, t('dashboard'))) : null);
+    const allowed = k => Routes[k] && Routes[k].nav !== false && (!Routes[k].perm || can(Routes[k].perm)), cur = Routes[r.name] ? r.name : 'home';
+    const link = (k, cls) => h('a', { href: '#/' + k, class: cls + (k === cur ? ' on' : '') }, icon(Routes[k].icon, 22), h('span', null, t(Routes[k].label || k)));
+    const prim = NAV_PRIMARY.filter(allowed).slice(0, 4), rest = NAV_ORDER.filter(allowed).filter(k => prim.indexOf(k) < 0);
+    const sheet = () => modal(t('nav_more'), h('div', null, NAV_GROUPS.map(g => { const ks = g[1].filter(allowed); return ks.length ? h('div', { class: 'sheet-grp' }, h('h6', null, t(g[0])), h('div', { class: 'sheet-grid' }, ks.map(k => h('a', { href: '#/' + k, onclick: () => document.querySelector('.modal-back') && document.querySelector('.modal-back').remove() }, icon(Routes[k].icon, 22), h('span', null, t(Routes[k].label || k)))))) : null; })));
+    const nav = h('nav', { class: 'nav', 'aria-label': 'main' }, prim.map(k => link(k, 'nav-i')), rest.length ? h('button', { class: 'nav-i', onclick: sheet }, icon('more', 22), h('span', null, t('nav_more'))) : null);
+    const side = h('aside', { class: 'side', 'aria-label': 'sections' }, link('home', ''), NAV_GROUPS.map(g => { const ks = g[1].filter(allowed); return ks.length ? [h('h6', null, t(g[0])), ks.map(k => link(k, ''))] : null; }),
+      App.lookerUrl && can('dashboard') ? h('a', { href: App.lookerUrl, target: '_blank', rel: 'noopener' }, icon('chart', 22), h('span', null, t('dashboard'))) : null);
     const main = h('main', { class: 'main', id: 'main' }); this.main = main;
     const online = h('span', { class: 'dot', id: 'net-dot', title: '' });
     const top = h('header', { class: 'top' }, h('div', { class: 'brand' }, h('span', { class: 'logo' }, icon('box', 20)), h('b', null, t('app'))),
       h('div', { class: 'top-r' }, online, h('a', { class: 'chip', href: '#/settings' }, App.user.name)));
-    root.append(h('div', { class: 'shell' }, top, nav, main));
+    root.append(h('div', { class: 'shell' }, top, nav, side, main));
     document.title = t(def.label || r.name) + ' · ' + t('app');
     const c = def.view(main, r.param); if (typeof c === 'function') this.cleanup = c;
     Shell.netDot();

@@ -1,0 +1,68 @@
+/* ===== v9: رئيسية جديدة + شاشة الفلوس الضايعة + أيقونة العملة ===== */
+ICONS.chev = 'M15 6l-6 6 6 6';
+ICONS.coin = 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.6 9.6c.5-.9 1.4-1.4 2.4-1.4 1.4 0 2.5.8 2.5 2s-1.1 1.7-2.5 2-2.5.8-2.5 2 1.1 2 2.5 2c1 0 1.9-.5 2.4-1.4M12 6.6v1.6m0 7.6v1.6';
+(function () { const add = (L, o) => { for (const k in o) if (!(k in I18N[L])) I18N[L][k] = o[k]; };
+add('ar', { days: 'يوم', money: 'الفلوس الضايعة', money_hint: 'قيمة الشحنات والأوردرات المعطلة بالجنيه (من غير الشحن)', money_ret: 'مرتجعات ما وصلتش المخزن', money_part: 'مرتجعات استلام ناقص', money_short: 'أوردرات واقفة لنقص', egp: 'جنيه', parcels: 'شحنة', money_open: 'عرض التفاصيل', money_top: 'أغلى الشحنات اللي لسه ما وصلتش', money_age: 'بقالها كام يوم', money_none: 'مفيش فلوس ضايعة دلوقتي', money_empty: 'ارفع تقرير J&T وامسح المرتجعات علشان تظهر الأرقام.', money_unmatched: 'قطع اتمسحت وما ظهرتش في تقرير J&T', money_items: 'أصناف بتوقّف أوردرات', grp_ops: 'العمليات', grp_track: 'المتابعة', grp_admin: 'الإدارة', nav_more: 'المزيد', rc_title: 'ما ضاع لحد دلوقتي', hello: 'أهلًا', todo_ready: 'أوردر جاهز للتحضير', todo_short: 'أوردر ناقص', todo_putaway: 'قطعة مرتجع تتوزّع على الأماكن', todo_exc: 'استثناء مفتوح', todo_held: 'أوردر موقوف', stock_now: 'المخزون الفعلي', gap_n: 'أصناف فيها فرق', more_details: 'تفاصيل أكتر', d0_3: 'من 0 لـ 3', d4_7: 'من 4 لـ 7', d8: 'أكتر من 7' });
+add('en', { days: 'days', money: 'Lost money', money_hint: 'Value of stuck parcels and orders in EGP (shipping excluded)', money_ret: 'Returns not received', money_part: 'Returns received short', money_short: 'Orders blocked by shortage', egp: 'EGP', parcels: 'parcels', money_open: 'View details', money_top: 'Highest-value parcels still missing', money_age: 'Days waiting', money_none: 'No lost money right now', money_empty: 'Upload the J&T report and scan returns to see numbers.', money_unmatched: 'Pieces scanned but missing from the J&T report', money_items: 'Items blocking orders', grp_ops: 'Operations', grp_track: 'Follow-up', grp_admin: 'Admin', nav_more: 'More', rc_title: 'Lost so far', hello: 'Hello', todo_ready: 'orders ready to pick', todo_short: 'orders short', todo_putaway: 'returned pieces to put away', todo_exc: 'open exceptions', todo_held: 'orders on hold', stock_now: 'Stock on hand', gap_n: 'items with a gap', more_details: 'More details', d0_3: '0 to 3', d4_7: '4 to 7', d8: 'Over 7' }); })();
+
+function receipt(m, compact) {
+  const r = m.returns, s = m.shortage, row = (label, n, v, href) => h(href ? 'a' : 'li', href ? { href } : null, h('span', null, label, n !== null ? h('small', null, ' · ' + fmt(n)) : null), h('i', { class: 'dots' }), h('b', null, fmt(v)));
+  const lines = [row(t('money_ret'), r.notReceivedCount, r.notReceivedValue, can('courier') ? '#/courier' : null), row(t('money_part'), r.partialCount, r.partialValue, can('courier') ? '#/courier' : null), row(t('money_short'), s.orders, s.value, can('picking') ? '#/picking' : null)];
+  return h('section', { class: 'receipt', 'aria-label': t('money') },
+    h('div', { class: 'rc-tape' }, h('span', null, t('rc_title')), h('span', { class: 'ltr' }, m.asOf)),
+    h('div', { class: 'rc-total' }, h('b', null, fmt(m.total)), h('span', null, t('egp'))),
+    h('div', { class: 'rc-sub' }, t('money_hint')),
+    h('ul', { class: 'rc-lines' }, lines.map(l => l.tagName === 'A' ? h('li', null, l) : l)),
+    compact ? h('div', { class: 'rc-foot' }, h('a', { class: 'btn', href: '#/money' }, t('money_open'))) : null);
+}
+
+Routes.money = { icon: 'coin', label: 'money', perm: 'dashboard', view(main) {
+  const box = h('div'); main.append(pageHead(t('money')), box);
+  (async function load() {
+    box.replaceChildren(spinner());
+    try {
+      const m = await api('lostMoney'); box.replaceChildren();
+      if (!m.total && !m.returns.unmatchedScanned) return box.append(h('div', { class: 'card empty' }, h('b', null, t('money_none')), h('p', { class: 'muted' }, t('money_empty'))));
+      box.append(receipt(m, false));
+      box.append(h('h4', { class: 'sec-h' }, t('money_age')), h('div', { class: 'age-row' }, [['d0_3', m.returns.aging.d0_3], ['d4_7', m.returns.aging.d4_7], ['d8', m.returns.aging.d8]].map(([k, v]) => h('div', { class: k === 'd8' && v ? 'old' : '' }, h('b', null, fmt(v)), h('small', { class: 'muted' }, t(k))))));
+      if (m.returns.top.length) box.append(h('h4', { class: 'sec-h' }, t('money_top')), h('div', { class: 'card' }, m.returns.top.map(x => h('div', { class: 'shp' }, h('b', { class: 'ltr' }, x.waybill), h('b', null, fmt(x.value) + ' ' + t('egp')), h('small', null, x.order ? '#' + x.order : '', x.reason ? ' · ' + x.reason : ''), h('small', { class: x.age > 7 ? 'age old' : 'age' }, fmt(x.age) + ' ' + t('days'))))));
+      if (m.shortage.topItems && m.shortage.topItems.length) box.append(h('h4', { class: 'sec-h' }, t('money_items')), h('div', { class: 'card' }, m.shortage.topItems.map(x => h('div', { class: 'shp' }, h('span', null, x.title || x.sku || x.upc), h('b', null, fmt(x.short || x.qty || 0)), h('small', { class: 'ltr' }, x.sku || x.upc || '')))));
+      if (m.returns.unmatchedScanned) box.append(h('p', { class: 'muted small' }, t('money_unmatched') + ': ' + fmt(m.returns.unmatchedScanned)));
+      box.append(h('p', { class: 'foot-note' }, m.note));
+    } catch (e) { box.replaceChildren(errorBox(e, load)); }
+  })();
+} };
+
+Routes.home.view = function (main) {
+  const box = h('div'), shBox = h('div', { class: 'muted small sh-line' });
+  async function shStatus() { try { const s = await api('shopifyStatus'); shBox.textContent = s.running ? t('hm_sh_running') + ' (' + fmt(s.count) + ')' : (s.last ? t('hm_sh_last') + ': ' + s.last : ''); } catch (e) {} }
+  async function refreshAll(e) {
+    await busy(e.currentTarget, async () => {
+      const steps = [['hm_s1', 'shopifyRefresh', 290000], ['hm_s2', 'pickingRefresh', 290000], ['hm_s3', 'refreshStock', 120000]], notes = [];
+      for (const [k, act, to] of steps) { shBox.textContent = t('hm_all_steps', { s: t(k) }); try { const r = await api(act, {}, { timeout: to }); if (r.partial) notes.push(r.message); } catch (err) { notes.push(t(k) + ': ' + err.message); } }
+      toast(notes.length ? notes.join(' | ') : t('hm_all_ok'), notes.length ? 'warn' : 'ok', 9000); shStatus(); load();
+    });
+  }
+  main.append(h('p', { class: 'greet' }, t('hello') + ' ', h('b', null, App.user.name)), box, shBox);
+  if (can('sync')) main.insertBefore(h('div', { class: 'row' }, h('span'), h('button', { class: 'btn small', onclick: refreshAll }, icon('refresh', 16), ' ', t('hm_all_btn'))), box);
+  shStatus();
+  const todo = (n, label, href, tone, perm) => (perm === undefined || can(perm)) && n ? h('a', { href, class: tone }, h('b', null, fmt(n)), h('span', null, label), icon('chev', 18)) : null;
+  async function load() {
+    const cached = store.get('cache:home', null); if (cached) draw(cached, null); else box.replaceChildren(spinner());
+    let money = null; if (can('dashboard')) { try { money = await api('lostMoney'); } catch (e) {} }
+    try { const m = await api('home'); store.set('cache:home', m); draw(m, money); } catch (e) { if (!cached) box.replaceChildren(errorBox(e, load)); }
+  }
+  function draw(m, money) {
+    box.replaceChildren();
+    if (money && (money.total || money.returns.notReceivedCount || money.shortage.orders)) box.append(receipt(money, true));
+    const rows = [todo(m.readyOrders, t('todo_ready'), '#/picking', 'ok', 'picking'), todo(m.shortOrders, t('todo_short'), '#/picking', 'bad', 'picking'), todo(m.held, t('todo_held'), '#/picking/held', 'warn', 'picking'),
+      todo(m.putawayPieces, t('todo_putaway'), '#/returns/putaway', 'warn', 'putaway'), todo(m.openExc, t('todo_exc'), '#/exceptions', 'warn', 'exceptions')].filter(Boolean);
+    if (rows.length) box.append(h('nav', { class: 'todo' }, rows));
+    box.append(h('div', { class: 'strip' }, h('a', { href: can('compare') ? '#/compare' : null }, h('b', null, fmt(m.erp)), h('small', null, t('stock_now'))), h('div', null, h('b', null, fmt(m.shopifyAll)), h('small', null, t('shopify'))), h('div', null, h('b', null, fmt(m.gapES)), h('small', null, t('gap_n')))));
+    box.append(h('details', { class: 'more' }, h('summary', null, t('more_details')), h('div', { class: 'more-b' }, h('div', { class: 'grid stats' },
+      stat(t('hm_reorder'), fmt(m.reorderCount), null, m.reorderCount ? 'warn' : '', can('compare') ? '#/compare/reorder' : null), stat(t('no_loc'), fmt(m.noLoc), t('hm_items'), m.noLoc ? 'warn' : 'ok'),
+      stat(t('alerts'), fmt(m.alerts), t('hm_items'), m.alerts ? 'bad' : 'ok'), stat(t('received'), fmt(m.recvToday)), stat(t('sold'), fmt(m.soldToday)), stat(t('returned'), fmt(m.retToday))))));
+    box.append(h('div', { class: 'foot-note' }, t('updated') + ': ' + m.updated));
+  }
+  load();
+};
