@@ -2,32 +2,176 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مخزن MC: اعرف كام فلوس ضايعة في مخزنك ومرتجعاتك</title>
+<meta name="description" content="نظام مخزن للبراندات المتوسطة على شوبيفاي في مصر: يطابق المرتجعات بالقطعة، يكشف الأوردرات الواقفة لنقص، ويقولك الفلوس الضايعة بالجنيه.">
 <meta name="theme-color" content="#0F1B2D">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<title>مخزن MC</title>
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="app.css">
-<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{--bg:#ECEEEB;--paper:#FBFBF7;--surface:#fff;--ink:#0F1B2D;--muted:#566474;--line:#D6DAD4;--tape:#FFC93C;--ok:#1D7A50;--bad:#B8332F;
+--font:"IBM Plex Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0A1220;--surface:#122035;--ink:#E8EDF4;--muted:#9AA9BC;--line:#22344F}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.75 var(--font);-webkit-font-smoothing:antialiased}
+a{color:inherit}img{max-width:100%;display:block}
+.wrap{width:min(1120px,100% - 32px);margin-inline:auto}
+:focus-visible{outline:3px solid var(--tape);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:10px 24px;border-radius:8px;font:600 1rem var(--font);text-decoration:none;border:2px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+.btn.tape{background:var(--tape);border-color:var(--tape);color:#0F1B2D}.btn.line{background:transparent;color:var(--ink)}
+@media (prefers-color-scheme:dark){.btn{background:var(--tape);color:#0F1B2D;border-color:var(--tape)}.btn.line{background:transparent;color:var(--ink);border-color:var(--line)}}
+/* رأس */
+.bar{background:#0F1B2D;color:#fff}.bar .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none}.logo i{display:grid;place-items:center;width:32px;height:32px;border-radius:6px;background:var(--tape);color:#0F1B2D}
+.bar nav{display:flex;gap:22px;align-items:center;font-size:.95rem}.bar nav a{text-decoration:none;opacity:.85}.bar nav a:hover{opacity:1}
+.bar .btn{min-height:40px;padding:6px 16px;font-size:.92rem}
+@media (max-width:760px){.bar nav a:not(.btn){display:none}}
+/* بطل */
+.hero{padding:56px 0 64px}.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:start}
+.hero h1{margin:0 0 18px;font-size:clamp(2.1rem,4.6vw,3.5rem);line-height:1.3;font-weight:700;letter-spacing:0}
+.hero p.lead{margin:0 0 26px;font-size:1.2rem;color:var(--muted);max-width:34em}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}.hero small{display:block;margin-top:14px;color:var(--muted)}
+@media (max-width:860px){.hero .wrap{grid-template-columns:1fr;gap:32px}.hero{padding:36px 0 44px}}
+/* إيصال الحاسبة */
+.receipt{position:relative;background:var(--paper);color:#0F1B2D;border:1px solid #D9DCD2;border-radius:6px 6px 0 0;padding-bottom:26px;filter:drop-shadow(0 2px 0 rgba(15,27,45,.08))}
+.receipt::after{content:"";position:absolute;inset-inline:0;bottom:-9px;height:10px;background:linear-gradient(135deg,var(--paper) 5px,transparent 0) 0 0/12px 10px,linear-gradient(-135deg,var(--paper) 5px,transparent 0) 0 0/12px 10px}
+.rc-tape{background:var(--tape);padding:8px 18px;font-weight:700;display:flex;justify-content:space-between;border-radius:5px 5px 0 0}
+.calc{padding:16px 18px 6px;display:grid;gap:10px}.calc label{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:.98rem}
+.calc input{width:120px;min-height:42px;padding:6px 10px;border:1px solid #BFC4B9;border-radius:6px;background:#fff;color:#0F1B2D;font:500 1.05rem var(--mono);text-align:end}
+.calc .hint{font-size:.85rem;color:#566474;margin:-4px 0 0}
+.rc-total{padding:10px 18px 0;display:flex;align-items:baseline;gap:10px;border-top:2px dashed #B9BEB4;margin-top:8px}.rc-total b{font-size:3.2rem;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}.rc-total span{color:#566474}
+.rc-note{padding:2px 18px 0;color:#566474;font-size:.88rem}
+/* أقسام */
+section{padding:64px 0}section h2{margin:0 0 12px;font-size:clamp(1.6rem,3vw,2.2rem);line-height:1.35;font-weight:700}
+.sec-lead{margin:0 0 36px;color:var(--muted);max-width:40em}
+.rows{display:grid;gap:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px;padding:24px 26px;border-bottom:1px solid var(--line);border-inline-start:5px solid var(--bad)}
+.row:last-child{border-bottom:0}.row.s2{border-inline-start-color:var(--tape)}.row.s3{border-inline-start-color:var(--ok)}
+.row h3{margin:0 0 4px;font-size:1.2rem}.row p{margin:0;color:var(--muted)}.row .fix{color:var(--ink)}
+@media (max-width:760px){.row{grid-template-columns:1fr;gap:8px;padding:18px}}
+/* خطوات المطابقة (تسلسل حقيقي) */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:8px;counter-reset:s}
+.flow li{list-style:none;position:relative;padding:18px 18px 18px 14px;border-top:3px solid var(--ink);background:var(--surface);border-inline-end:1px solid var(--line)}
+.flow li:last-child{border-inline-end:0}.flow b{display:block;margin-bottom:4px}.flow span{color:var(--muted);font-size:.95rem}
+.flow li::before{counter-increment:s;content:counter(s);position:absolute;top:-16px;inset-inline-start:12px;width:28px;height:28px;border-radius:50%;background:var(--tape);color:#0F1B2D;display:grid;place-items:center;font:700 .9rem var(--mono)}
+.flow{padding:0;list-style:none;border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px}
+@media (max-width:760px){.flow{grid-template-columns:1fr 1fr}.flow li{border-bottom:1px solid var(--line)}}
+.results{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.results span{padding:6px 14px;border-radius:4px;font-weight:600;font-size:.95rem;border-inline-start:4px solid}
+.results .a{border-color:var(--ok);background:rgba(29,122,80,.12)}.results .b{border-color:var(--tape);background:rgba(255,201,60,.22)}.results .c{border-color:var(--bad);background:rgba(184,51,47,.12)}
+/* لقطات */
+.shots{display:grid;grid-template-columns:240px 240px 1fr;gap:24px;align-items:end}.shots figure{margin:0}.shots img{border-radius:14px;border:1px solid var(--line)}
+.shots figcaption{margin-top:10px;color:var(--muted);font-size:.92rem}
+@media (max-width:860px){.shots{grid-template-columns:1fr 1fr}.shots figure:last-child{grid-column:1/-1}}
+/* ربط */
+.integ{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.integ div{padding:16px 18px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.integ b{display:block}.integ span{font-size:.88rem;color:var(--muted)}.integ .on{border-inline-start:4px solid var(--ok)}.integ .soon{border-inline-start:4px solid var(--line);opacity:.8}
+/* أسئلة */
+details{border-bottom:1px solid var(--line);padding:16px 0}details summary{cursor:pointer;font-weight:600;font-size:1.08rem;list-style:none}details p{margin:10px 0 0;color:var(--muted);max-width:44em}
+/* ختام */
+.final{background:#0F1B2D;color:#fff;padding:64px 0}.final h2{color:#fff}.final p{color:#C5CEDA;max-width:38em}.final .btn{background:var(--tape);border-color:var(--tape);color:#0F1B2D}
+footer{padding:26px 0;color:var(--muted);font-size:.9rem}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
-<div id="app"><div class="loading"><div class="spin"></div></div></div>
-<noscript>يلزم تفعيل JavaScript</noscript>
-<script src="config.js"></script>
-<script src="i18n.js"></script>
-<script src="core.js"></script>
-<script src="scanner.js"></script>
-<script src="shell.js"></script>
-<script src="views-main.js"></script>
-<script src="views-scan.js"></script>
-<script src="views-pick.js"></script>
-<script src="views-extra.js"></script>
-<script src="views-cf.js"></script>
-<script src="views-ui.js"></script>
+<header class="bar"><div class="wrap"><a class="logo" href="#top"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg></i>مخزن MC</a>
+<nav><a href="#problems">اللي بيضيع</a><a href="#how">إزاي بنطابق</a><a href="#faq">أسئلة</a><a class="btn tape" href="#contact">جرّب على متجرك</a></nav></div></header>
+
+<main id="top">
+<div class="hero"><div class="wrap">
+  <div>
+    <h1>مرتجعات رجعت من شركة الشحن ومحدش عارف وصلت المخزن ولا لأ؟</h1>
+    <p class="lead">مخزن MC بيقارن كل شحنة راجعة بالقطع اللي اتمسحت فعلًا في مخزنك، ويقولك بالجنيه كام فلوس معلّقة: مرتجعات ما وصلتش، وأوردرات واقفة لأن الصنف ناقص.</p>
+    <div class="cta"><a class="btn tape" href="#contact">جرّب على متجرك</a><a class="btn line" href="#how">شوف إزاي بيشتغل</a></div>
+    <small>مبني لبراندات شوبيفاي في مصر اللي بتبيع بالدفع عند الاستلام.</small>
+  </div>
+  <form class="receipt" aria-label="حاسبة الفلوس الضايعة" onsubmit="return false">
+    <div class="rc-tape"><span>احسب لمتجرك</span><span>تقدير شهري</span></div>
+    <div class="calc">
+      <label>أوردرات في الشهر <input id="c-orders" type="number" inputmode="numeric" min="0" value="2000"></label>
+      <label>متوسط قيمة الأوردر (جنيه) <input id="c-avg" type="number" inputmode="numeric" min="0" value="800"></label>
+      <label>نسبة المرتجعات % <input id="c-ret" type="number" inputmode="decimal" min="0" max="100" value="20"></label>
+      <label>منها اللي مش متأكد إنه وصل المخزن % <input id="c-lost" type="number" inputmode="decimal" min="0" max="100" value="5"></label>
+      <p class="hint">الأرقام الافتراضية للتجربة فقط. غيّرها لأرقام متجرك.</p>
+    </div>
+    <div class="rc-total"><b id="c-out">0</b><span>جنيه في الشهر</span></div>
+    <div class="rc-note" id="c-note"></div>
+  </form>
+</div></div>
+
+<section id="problems"><div class="wrap">
+  <h2>تلات حاجات بتضيع من البراند من غير ما حد يحس</h2>
+  <p class="sec-lead">كل واحدة منهم ليها رقم في النظام، مش إحساس.</p>
+  <div class="rows">
+    <div class="row"><div><h3>مرتجعات ما وصلتش المخزن</h3><p>شركة الشحن بتقول "راجع" والمخزن ما استلمش حاجة.</p></div><p class="fix">بنقارن كل شحنة بالقطع المتمسوحة بالباركود، ونطلّع "مستلمة" أو "استلام ناقص" أو "جاري المتابعة" مع عدد الأيام.</p></div>
+    <div class="row s2"><div><h3>أوردرات واقفة لنقص</h3><p>أوردر جاهز إلا صنف واحد، وبقاله أيام.</p></div><p class="fix">بنوزّع المخزون على الأوردرات الأقدم أولًا، ونورّيك الأوردرات اللي هتتأخر والصنف اللي موقّفها وقيمتها.</p></div>
+    <div class="row s3"><div><h3>مخزن مش مطابق لشوبيفاي</h3><p>الموقع بيبيع صنف مش موجود.</p></div><p class="fix">مخزنك الفعلي هو المرجع، ونقارنه بأرصدة شوبيفاي صنف بصنف، ونطلّع الفروق.</p></div>
+  </div>
+</div></section>
+
+<section id="how" style="background:var(--surface)"><div class="wrap">
+  <h2>إزاي بنطابق شحنة راجعة</h2>
+  <p class="sec-lead">من غير ما حد يفتح ملف إكسل.</p>
+  <ol class="flow">
+    <li><b>ترفع تقرير شركة الشحن</b><span>التقرير فيه رقم الشحنة والقطع اللي كانت جواها.</span></li>
+    <li><b>المخزن يمسح المرتجع</b><span>باركود كل قطعة راجعة من الموبايل، حتى من غير نت.</span></li>
+    <li><b>النظام يربط القطعة بالشحنة</b><span>بنفس الباركود، الأقدم أولًا.</span></li>
+    <li><b>تشوف النتيجة بالجنيه</b><span>قيمة اللي ما رجعش أو رجع ناقص.</span></li>
+  </ol>
+  <div class="results" aria-label="نتايج المطابقة"><span class="a">مستلمة</span><span class="b">استلام ناقص</span><span class="c">جاري المتابعة</span></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>الشاشات اللي هتشتغل عليها</h2>
+  <p class="sec-lead">لقطات حقيقية من التطبيق ببيانات تجريبية.</p>
+  <div class="shots">
+    <figure><img src="img/app-home.jpg" alt="الصفحة الرئيسية على الموبايل: إيصال الفلوس الضايعة وقايمة شغل النهارده" width="390" height="780" loading="lazy"><figcaption>الرئيسية: الفلوس الضايعة وشغل النهارده</figcaption></figure>
+    <figure><img src="img/app-picking.jpg" alt="شاشة التحضير: الأوردرات الجاهزة والناقصة" width="390" height="780" loading="lazy"><figcaption>التحضير: الأقدم أولًا ومكان كل صنف</figcaption></figure>
+    <figure><img src="img/app-money.jpg" alt="شاشة الفلوس الضايعة على الكمبيوتر" width="885" height="570" loading="lazy"><figcaption>الفلوس الضايعة: تفاصيل لكل شحنة وصنف</figcaption></figure>
+  </div>
+</div></section>
+
+<section style="background:var(--surface)"><div class="wrap">
+  <h2>بيتوصّل بإيه</h2>
+  <p class="sec-lead">بنضيف الباقي حسب طلب أول المتاجر.</p>
+  <div class="integ">
+    <div class="on"><b>شوبيفاي</b><span>أوردرات وأصناف تلقائي. متاح</span></div>
+    <div class="on"><b>J&amp;T Express</b><span>رفع تقرير الشحنات. متاح</span></div>
+    <div class="on"><b>تليجرام</b><span>تقرير الصبح وتنبيهات النقص. متاح</span></div>
+    <div class="soon"><b>بوسطة وشركات شحن تانية</b><span>قريبًا</span></div>
+    <div class="soon"><b>تأكيد الأوردرات بالواتساب</b><span>قريبًا</span></div>
+  </div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <h2>أسئلة بتتسأل</h2>
+  <details><summary>بيانات عملائنا بتتخزن؟</summary><p>لأ. النظام ما بيخزّنش أرقام تليفونات ولا عناوين العملاء، وما بيبعتهاش للذكاء الاصطناعي.</p></details>
+  <details><summary>الذكاء الاصطناعي بيغيّر حاجة لوحده؟</summary><p>لأ. بيقترح خطة (زي ترتيب التحضير) وما بتتطبّقش غير لما المدير يضغط تأكيد.</p></details>
+  <details><summary>لازم نكون على شوبيفاي؟</summary><p>حاليًا أيوه. باقي المنصات حسب الطلب.</p></details>
+  <details><summary>بيشتغل على موبايل المخزن؟</summary><p>أيوه، من المتصفح من غير تحميل، وبيكمّل المسح لو النت قطع ويبعت لما يرجع.</p></details>
+  <details><summary>كام التكلفة؟</summary><p>لسه بنحددها مع أول المتاجر اللي بتجرّب. التجربة الأولى من غير مقابل.</p></details>
+</div></section>
+
+<div class="final" id="contact"><div class="wrap">
+  <h2>جرّب على بيانات متجرك</h2>
+  <p>ابعتلنا إنك عايز تجرّب، وهنرفع معاك تقرير الشحن وأول ملف مخزون ونطلّع رقم الفلوس الضايعة قبل ما تلتزم بأي حاجة.</p>
+  <p><a class="btn" id="contact-btn" href="#contact">ابعت طلب التجربة</a></p>
+  <p id="contact-miss" hidden style="color:var(--tape)">أضف رابط التواصل (واتساب أو بريد) في المتغير CONTACT داخل ملف index.html.</p>
+</div></div>
+</main>
+<footer><div class="wrap">مخزن MC · الأرقام في الحاسبة تقديرية من اللي تدخله.</div></footer>
+
+<script>
+// ضع رابط واتساب (https://wa.me/20XXXXXXXXXX) أو بريد (mailto:name@example.com) هنا
+const CONTACT = '';
+const $ = id => document.getElementById(id), n = id => Math.max(0, parseFloat($(id).value) || 0);
+function calc() {
+  const v = Math.round(n('c-orders') * Math.min(100, n('c-ret')) / 100 * Math.min(100, n('c-lost')) / 100 * n('c-avg'));
+  $('c-out').textContent = v.toLocaleString('en-US');
+  $('c-note').textContent = Math.round(n('c-orders') * n('c-ret') / 100 * n('c-lost') / 100).toLocaleString('en-US') + ' شحنة شهريًا ما اتأكدش وصولها (تقدير).';
+}
+['c-orders', 'c-avg', 'c-ret', 'c-lost'].forEach(i => $(i).addEventListener('input', calc)); calc();
+if (CONTACT) { $('contact-btn').href = CONTACT; document.querySelectorAll('a[href="#contact"].btn').forEach(a => { if (a.id !== 'contact-btn') a.href = CONTACT; }); } else { $('contact-miss').hidden = false; }
+</script>
 </body>
 </html>
