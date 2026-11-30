@@ -164,7 +164,7 @@ Routes.lookupall = { icon: 'search', label: 'lookup', perm: 'lookup', nav: false
 } };
 
 /* ---- رفع الملفات من التطبيق ---- */
-const IMP_KINDS = [['onhand', 'imp_onhand', 'imp_onhand_d'], ['courier', 'imp_courier', 'imp_courier_d'], ['sales', 'imp_sales', 'imp_sales_d']];
+const IMP_KINDS = [['onhand', 'imp_onhand', 'imp_onhand_d'], ['receiving', 'imp_receiving', 'imp_receiving_d'], ['courier', 'imp_courier', 'imp_courier_d'], ['sales', 'imp_sales', 'imp_sales_d']];
 function loadXlsx() {
   if (window.XLSX) return Promise.resolve();
   return new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; s.onload = () => window.XLSX ? ok() : no(new Error(t('imp_lib_err'))); s.onerror = () => no(new Error(t('imp_lib_err'))); document.head.append(s); });
