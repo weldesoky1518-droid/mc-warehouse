@@ -66,3 +66,45 @@ Routes.home.view = function (main) {
   }
   load();
 };
+
+/* ===== v9.1: التحليلات (تابات + رسوم SVG بدون مكتبات) ===== */
+ICONS.chart = ICONS.chart || 'M4 20V10m6 10V4m6 16v-8m4 8H2';
+(function () { const add = (L, o) => { for (const k in o) I18N[L][k] = o[k]; };
+add('ar', { analytics: 'التحليلات', an_ov: 'نظرة عامة', an_items: 'الأصناف', an_team: 'الفريق', an_orders: 'أوردرات', an_sales: 'المبيعات', an_avg: 'متوسط الأوردر', an_cancel: 'الإلغاء', an_trend: 'الأوردرات يوميًا', an_sales_trend: 'المبيعات يوميًا', an_top: 'أكتر الأصناف طلبًا', an_pick: 'قطع اتحضّرت يوميًا', an_people: 'أداء الفريق', an_none: 'لسه مفيش بيانات كفاية', an_last: 'آخر', an_pcs: 'قطعة', an_ord: 'أوردر', an_stock: 'المخزون الحالي', an_d7: '7 أيام', an_d30: '30 يوم', an_d90: '90 يوم' });
+add('en', { analytics: 'Analytics', an_ov: 'Overview', an_items: 'Items', an_team: 'Team', an_orders: 'Orders', an_sales: 'Sales', an_avg: 'Avg. order', an_cancel: 'Cancelled', an_trend: 'Orders per day', an_sales_trend: 'Sales per day', an_top: 'Top ordered items', an_pick: 'Pieces picked per day', an_people: 'Team performance', an_none: 'Not enough data yet', an_last: 'Last', an_pcs: 'pcs', an_ord: 'orders', an_stock: 'Current stock', an_d7: '7 days', an_d30: '30 days', an_d90: '90 days' }); })();
+const NS = 'http://www.w3.org/2000/svg';
+function barChart(data, key, label) {   // data: [{d, ...}]
+  const W = 600, H = 150, p = 22, max = Math.max(1, ...data.map(x => x[key] || 0)), bw = (W - p * 2) / Math.max(1, data.length);
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H + 18}`); svg.setAttribute('class', 'chart'); svg.style.direction = 'ltr'; svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', label);
+  const mk = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  svg.append(mk('line', { x1: p, x2: W - p, y1: H, y2: H, class: 'ax' }));
+  data.forEach((x, i) => { const v = x[key] || 0, bh = Math.round(v / max * (H - 14)), r = mk('rect', { x: p + i * bw + bw * .15, y: H - bh, width: Math.max(2, bw * .7), height: Math.max(v ? 2 : 0, bh), rx: 2, class: 'cbar' }); const tt = mk('title', {}); tt.textContent = x.d + ': ' + fmt(v); r.append(tt); svg.append(r); });
+  const mx = mk('text', { x: W - p, y: 10, class: 'lbl', 'text-anchor': 'end' }); mx.textContent = fmt(max); svg.append(mx);
+  if (data.length) { const a = mk('text', { x: p, y: H + 14, class: 'lbl' }), b = mk('text', { x: W - p, y: H + 14, class: 'lbl', 'text-anchor': 'end' }); a.textContent = data[0].d.slice(5); b.textContent = data[data.length - 1].d.slice(5); svg.append(a, b); }
+  return svg;
+}
+Routes.analytics = { icon: 'chart', label: 'analytics', perm: 'dashboard', view(main, tab) {
+  const rng = Number(store.get('an:days', 30)) || 30;
+  const tabs = h('div', { class: 'seg tabs' }, [['', 'an_ov'], ['items', 'an_items'], ['team', 'an_team']].map(x => h('a', { class: (tab || '') === x[0] ? 'on' : '', href: '#/analytics' + (x[0] ? '/' + x[0] : '') }, t(x[1]))));
+  const days = h('div', { class: 'seg' }, [7, 30, 90].map(n => h('button', { class: n === rng ? 'on' : '', onclick: () => { store.set('an:days', n); Shell.render(); } }, t('an_d' + n))));
+  const box = h('div'); main.append(pageHead(t('analytics')), tabs, h('div', { class: 'row' }, days, h('span')), box);
+  (async function load() {
+    box.replaceChildren(spinner());
+    try {
+      const a = await api('analytics', { days: rng }); box.replaceChildren();
+      const kpi = (l, v, s) => h('div', { class: 'kpi' }, h('small', { class: 'muted' }, l), h('b', null, v), s ? h('small', { class: 'muted' }, s) : null);
+      if (!tab) {
+        if (!a.totals.orders) return box.append(h('div', { class: 'card empty' }, h('b', null, t('an_none'))));
+        box.append(h('div', { class: 'kpis' }, kpi(t('an_orders'), fmt(a.totals.orders)), kpi(t('an_sales'), fmt(a.totals.sales), t('egp')), kpi(t('an_avg'), fmt(a.totals.avgOrder), t('egp')), kpi(t('an_cancel'), a.totals.cancelRate + '%')),
+          h('h4', { class: 'sec-h' }, t('an_trend')), h('div', { class: 'card' }, barChart(a.daily, 'orders', t('an_trend'))),
+          h('h4', { class: 'sec-h' }, t('an_sales_trend')), h('div', { class: 'card' }, barChart(a.daily, 'sales', t('an_sales_trend'))),
+          a.stock && a.stock.pieces ? h('p', { class: 'muted small' }, t('an_stock') + ': ' + fmt(a.stock.pieces) + ' ' + t('an_pcs')) : null);
+      } else if (tab === 'items') {
+        box.append(h('h4', { class: 'sec-h' }, t('an_top')), a.top.length ? h('div', { class: 'card' }, a.top.map(x => h('div', { class: 'shp' }, h('span', null, x.title || x.sku), h('b', null, fmt(x.qty)), h('small', { class: 'ltr' }, x.sku || '')))) : h('div', { class: 'card empty' }, h('b', null, t('an_none'))));
+      } else {
+        box.append(h('h4', { class: 'sec-h' }, t('an_pick')), a.picking.length ? h('div', { class: 'card' }, barChart(a.picking, 'pieces', t('an_pick'))) : h('div', { class: 'card empty' }, h('b', null, t('an_none'))),
+          h('h4', { class: 'sec-h' }, t('an_people')), a.people.length ? h('div', { class: 'card' }, a.people.map(x => h('div', { class: 'shp' }, h('b', null, x.user), h('span', null, fmt(x.pieces) + ' ' + t('an_pcs')), h('small', null, fmt(x.orders) + ' ' + t('an_ord'))))) : null);
+      }
+    } catch (e) { box.replaceChildren(errorBox(e, load)); }
+  })();
+} };

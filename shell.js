@@ -19,9 +19,9 @@ class ScanQueue {
   async drain(maxMs) { const t0 = Date.now(); while ((this.items.length || this.busy) && Date.now() - t0 < (maxMs || 20000)) { this.kick(0); await new Promise(r => setTimeout(r, 250)); } return !this.items.length; }
 }
 
-const NAV_ORDER = ['home', 'picking', 'receiving', 'returns', 'handover', 'courier', 'money', 'lookup', 'compare', 'exceptions', 'adjustments', 'performance', 'import', 'ask', 'config', 'users', 'settings'];
+const NAV_ORDER = ['home', 'picking', 'receiving', 'returns', 'handover', 'courier', 'money', 'analytics', 'lookup', 'compare', 'exceptions', 'adjustments', 'performance', 'import', 'ask', 'config', 'users', 'settings'];
 const NAV_PRIMARY = ['home', 'picking', 'receiving', 'returns', 'courier', 'lookup'];
-const NAV_GROUPS = [['grp_ops', ['picking', 'receiving', 'returns', 'handover']], ['grp_track', ['money', 'courier', 'lookup', 'compare', 'exceptions', 'performance']], ['grp_admin', ['adjustments', 'import', 'ask', 'config', 'users', 'settings']]];
+const NAV_GROUPS = [['grp_ops', ['picking', 'receiving', 'returns', 'handover']], ['grp_track', ['money', 'analytics', 'courier', 'lookup', 'compare', 'exceptions', 'performance']], ['grp_admin', ['adjustments', 'import', 'ask', 'config', 'users', 'settings']]];
 const Routes = {};   // name -> { perm, icon, label, view(main, param) -> cleanup? }
 const Shell = {
   cleanup: null, main: null,

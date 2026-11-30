@@ -61,3 +61,12 @@ details.more[open]>summary{border-radius:10px 10px 0 0}.more-b{border:1px solid 
 .age-row{display:flex;gap:8px}.age-row>div{flex:1;padding:10px;border:1px solid var(--line);border-radius:8px;text-align:center;background:var(--surface2)}.age-row b{display:block;font-size:1.3rem}.age-row .old{border-color:var(--bad)}
 .shp{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}.shp small{color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* تحليلات */
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+@media(min-width:760px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--card,var(--surface,#fff));border:1px solid var(--line,#D6DAD4);border-inline-start:4px solid var(--tape);border-radius:8px;padding:12px 14px;display:grid;gap:2px}
+.kpi b{font-size:1.6rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.chart{width:100%;height:auto;display:block}.chart .cbar{fill:var(--ink,#0F1B2D)}.chart .ax{stroke:var(--line,#D6DAD4);stroke-width:1}.chart .lbl{fill:var(--muted,#566474);font:500 11px var(--mono,monospace)}
+:root[data-theme=dark] .chart .cbar,.dark .chart .cbar{fill:var(--tape)}
+@media(prefers-color-scheme:dark){.chart .cbar{fill:var(--tape)}}
