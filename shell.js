@@ -10,7 +10,7 @@ class ScanQueue {
     try {
       const r = await this.send(batch); this.items = this.items.filter(x => batch.indexOf(x) < 0); this.save(); this.hooks.result && this.hooks.result(r, batch);
     } catch (e) {
-      if (e.code === 'NET') { this.hooks.offline && this.hooks.offline(); this.busy = false; this.kick(6000); return; }
+      if (e.code === 'NET' || e.code === 'DB_LIMIT') { Outbox.banner(e.code === 'DB_LIMIT'); this.hooks.offline && this.hooks.offline(); this.busy = false; this.kick(6000); return; }
       this.items = this.items.filter(x => batch.indexOf(x) < 0); this.save(); this.hooks.fail && this.hooks.fail(e, batch);
     }
     this.busy = false; if (this.items.length) this.kick(100);

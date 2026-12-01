@@ -70,3 +70,7 @@ details.more[open]>summary{border-radius:10px 10px 0 0}.more-b{border:1px solid 
 .chart{width:100%;height:auto;display:block}.chart .cbar{fill:var(--ink,#0F1B2D)}.chart .ax{stroke:var(--line,#D6DAD4);stroke-width:1}.chart .lbl{fill:var(--muted,#566474);font:500 11px var(--mono,monospace)}
 :root[data-theme=dark] .chart .cbar,.dark .chart .cbar{fill:var(--tape)}
 @media(prefers-color-scheme:dark){.chart .cbar{fill:var(--tape)}}
+
+/* وضع الطوارئ */
+#deg-bar{display:none;position:fixed;inset-inline:0;top:0;z-index:60;background:var(--tape);color:#0F1B2D;font-weight:700;text-align:center;padding:6px 12px;font-size:.9rem}
+body.degraded #deg-bar{display:block}body.degraded .top,body.degraded header{margin-top:30px}

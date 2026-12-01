@@ -30,7 +30,33 @@ const can = p => !!(App.user && App.user.perms.indexOf(p) >= 0);
 
 /* ---------- API ---------- */
 class ApiError extends Error { constructor(code, msg) { super(msg); this.code = code; } }
+/* صندوق الصادر: عمليات متكررة الأمان بتتحفظ على الجهاز لو النت أو حد الكتابة وقف، وتتبعت لوحدها */
+const OUTBOX_OK = ['pickingDone', 'handoverScan'];
+const Outbox = {
+  items: store.get('outbox', []), timer: null,
+  save() { store.set('outbox', this.items); Outbox.banner(); },
+  banner(on) { if (on !== undefined) this.degraded = !!on; document.body.classList.toggle('degraded', !!(this.degraded || this.items.length)); const b = document.getElementById('deg-bar'); if (b) b.textContent = t('degraded') + (this.items.length ? ' (' + this.items.length + ')' : ''); },
+  add(action, args) { this.items.push({ action, args, t: Date.now() }); this.save(); this.kick(60000); },
+  kick(ms) { clearTimeout(this.timer); this.timer = setTimeout(() => this.flush(), ms); },
+  async flush() {
+    if (!this.items.length) { this.banner(false); return; }
+    while (this.items.length) {
+      const it = this.items[0];
+      try { await apiRaw(it.action, it.args); this.items.shift(); this.save(); }
+      catch (e) { if (e.code === 'NET' || e.code === 'DB_LIMIT') { this.kick(60000); return; } this.items.shift(); this.save(); }
+    }
+    this.banner(false);
+  }
+};
 async function api(action, args, opts) {
+  try { return await apiRaw(action, args, opts); }
+  catch (e) {
+    if ((e.code === 'NET' || e.code === 'DB_LIMIT') && OUTBOX_OK.includes(action)) { Outbox.add(action, args); Outbox.banner(e.code === 'DB_LIMIT'); return { queued: true }; }
+    if (e.code === 'DB_LIMIT') Outbox.banner(true);
+    throw e;
+  }
+}
+async function apiRaw(action, args, opts) {
   opts = opts || {};
   if (!App.apiUrl) throw new ApiError('NO_API', t('api_setup'));
   let res;

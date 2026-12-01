@@ -70,8 +70,8 @@ Routes.home.view = function (main) {
 /* ===== v9.1: التحليلات (تابات + رسوم SVG بدون مكتبات) ===== */
 ICONS.chart = ICONS.chart || 'M4 20V10m6 10V4m6 16v-8m4 8H2';
 (function () { const add = (L, o) => { for (const k in o) I18N[L][k] = o[k]; };
-add('ar', { analytics: 'التحليلات', an_ov: 'نظرة عامة', an_items: 'الأصناف', an_team: 'الفريق', an_orders: 'أوردرات', an_sales: 'المبيعات', an_avg: 'متوسط الأوردر', an_cancel: 'الإلغاء', an_trend: 'الأوردرات يوميًا', an_sales_trend: 'المبيعات يوميًا', an_top: 'أكتر الأصناف طلبًا', an_pick: 'قطع اتحضّرت يوميًا', an_people: 'أداء الفريق', an_none: 'لسه مفيش بيانات كفاية', an_last: 'آخر', an_pcs: 'قطعة', an_ord: 'أوردر', an_stock: 'المخزون الحالي', an_d7: '7 أيام', an_d30: '30 يوم', an_d90: '90 يوم' });
-add('en', { analytics: 'Analytics', an_ov: 'Overview', an_items: 'Items', an_team: 'Team', an_orders: 'Orders', an_sales: 'Sales', an_avg: 'Avg. order', an_cancel: 'Cancelled', an_trend: 'Orders per day', an_sales_trend: 'Sales per day', an_top: 'Top ordered items', an_pick: 'Pieces picked per day', an_people: 'Team performance', an_none: 'Not enough data yet', an_last: 'Last', an_pcs: 'pcs', an_ord: 'orders', an_stock: 'Current stock', an_d7: '7 days', an_d30: '30 days', an_d90: '90 days' }); })();
+add('ar', { degraded: 'وضع الطوارئ: عمليات محفوظة على جهازك وهتتبعت تلقائي', analytics: 'التحليلات', an_ov: 'نظرة عامة', an_items: 'الأصناف', an_team: 'الفريق', an_orders: 'أوردرات', an_sales: 'المبيعات', an_avg: 'متوسط الأوردر', an_cancel: 'الإلغاء', an_trend: 'الأوردرات يوميًا', an_sales_trend: 'المبيعات يوميًا', an_top: 'أكتر الأصناف طلبًا', an_pick: 'قطع اتحضّرت يوميًا', an_people: 'أداء الفريق', an_none: 'لسه مفيش بيانات كفاية', an_last: 'آخر', an_pcs: 'قطعة', an_ord: 'أوردر', an_stock: 'المخزون الحالي', an_d7: '7 أيام', an_d30: '30 يوم', an_d90: '90 يوم' });
+add('en', { degraded: 'Safe mode: actions are saved on your device and will sync automatically', analytics: 'Analytics', an_ov: 'Overview', an_items: 'Items', an_team: 'Team', an_orders: 'Orders', an_sales: 'Sales', an_avg: 'Avg. order', an_cancel: 'Cancelled', an_trend: 'Orders per day', an_sales_trend: 'Sales per day', an_top: 'Top ordered items', an_pick: 'Pieces picked per day', an_people: 'Team performance', an_none: 'Not enough data yet', an_last: 'Last', an_pcs: 'pcs', an_ord: 'orders', an_stock: 'Current stock', an_d7: '7 days', an_d30: '30 days', an_d90: '90 days' }); })();
 const NS = 'http://www.w3.org/2000/svg';
 function barChart(data, key, label) {   // data: [{d, ...}]
   const W = 600, H = 150, p = 22, max = Math.max(1, ...data.map(x => x[key] || 0)), bw = (W - p * 2) / Math.max(1, data.length);
@@ -108,3 +108,6 @@ Routes.analytics = { icon: 'chart', label: 'analytics', perm: 'dashboard', view(
     } catch (e) { box.replaceChildren(errorBox(e, load)); }
   })();
 } };
+
+/* شريط وضع الطوارئ + استئناف الإرسال عند فتح التطبيق */
+(function () { const bar = document.createElement('div'); bar.id = 'deg-bar'; bar.setAttribute('role', 'status'); document.body.append(bar); Outbox.banner(); if (Outbox.items.length) Outbox.kick(3000); window.addEventListener('online', () => Outbox.kick(500)); })();
