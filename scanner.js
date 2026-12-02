@@ -55,7 +55,7 @@ function scanPanel(opts) {
   const camBox = h('div', { class: 'cam-box', hidden: true }, video, h('div', { class: 'cam-guide' }));
   const torchBtn = h('button', { class: 'btn small', type: 'button', onclick: async () => { torchOn = !torchOn; if (!(await cam.torch(torchOn))) toast(t('cam_fail'), 'warn'); } }, icon('bolt', 16), ' ', t('torch'));
   const camBtn = h('button', { class: 'btn icon-text', type: 'button' }, icon('camera'), h('span', null, t('camera')));
-  const submit = v => { v = String(v || '').trim(); if (v) opts.onScan(v); };
+  const submit = v => { v = String(v || '').replace(/[\u200b-\u200f\u202a-\u202e\ufeff]/g, '').trim(); if (v) opts.onScan(v); };
   input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submit(input.value); input.value = ''; } });
   async function startCam() {
     try { cam = new CameraScanner(video, c => { submit(c); }); camBox.hidden = false; await cam.start(); camBtn.lastChild.textContent = t('stop_camera'); camBtn.classList.add('active'); camBox.append(h('div', { class: 'cam-tools' }, torchBtn)); }
