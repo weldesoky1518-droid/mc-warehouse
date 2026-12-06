@@ -76,3 +76,25 @@ details.more[open]>summary{border-radius:10px 10px 0 0}.more-b{border:1px solid 
 body.degraded #deg-bar{display:block}body.degraded .top,body.degraded header{margin-top:30px}
 
 .pt-big{font-size:3rem;font-weight:800;line-height:1.1;margin:.4rem 0;text-align:center}
+
+/* ===== v10: لمسة تجارية (أسطح أنعم، ظلال خفيفة، حواف أكبر، تدرّج في الهيدر) ===== */
+:root{--r:16px;--shadow:0 1px 2px rgba(15,27,45,.05),0 8px 24px -12px rgba(15,27,45,.18);--bg:#EEF0F4}
+@media (prefers-color-scheme:dark){:root{--shadow:0 8px 24px -12px rgba(0,0,0,.6)}}
+body{background:var(--bg)}
+.top{background:linear-gradient(135deg,#0F1B2D 0%,#1B2E4A 100%);box-shadow:0 6px 20px -10px rgba(15,27,45,.6)}
+.top .logo{border-radius:10px;box-shadow:0 0 0 3px rgba(255,201,60,.25)}
+.card,.stat,.list.card{border-radius:var(--r);box-shadow:var(--shadow);border-color:transparent}
+.stat{border-radius:14px;box-shadow:var(--shadow);border:0;background:var(--surface)}
+.stat-v{font-size:1.7rem;font-weight:800;letter-spacing:-.01em}
+h2{font-size:1.65rem;font-weight:800;margin:.2rem 0 .8rem}
+.btn{border-radius:12px;font-weight:700;box-shadow:0 1px 2px rgba(15,27,45,.08)}.btn.primary{background:linear-gradient(135deg,#0F1B2D,#223A5E);border-color:transparent;color:#fff}
+.btn.tape,.btn.ok{box-shadow:0 6px 16px -8px rgba(15,27,45,.5)}
+.inp,.scan-input{border-radius:12px}.fb{border-radius:16px;box-shadow:var(--shadow)}
+.seg{border-radius:12px}.seg>*{border-radius:9px}.badge{border-radius:999px;padding-inline:10px}
+.nav{border-top:0;box-shadow:0 -10px 30px -14px rgba(15,27,45,.35);border-radius:18px 18px 0 0}
+.nav-i.on{color:var(--ink)}.nav-i.on::before{inset-inline:30%;height:4px;border-radius:0 0 4px 4px}
+.todo a{border-radius:14px;box-shadow:var(--shadow);margin-bottom:8px;border:0}
+.li{border-radius:10px}.modal{border-radius:20px}
+.greet{font-size:1.15rem}.sec-h{font-weight:800;margin-top:20px}
+@media (min-width:900px){.main{max-width:1180px}.main>*{max-width:1080px}}
+.fb .muted,.fb .small{color:inherit;opacity:.92}.fb.warn .muted{opacity:.85}
