@@ -49,7 +49,7 @@ Routes.home.view = function (main) {
   const todo = (n, label, href, tone, perm) => (perm === undefined || can(perm)) && n ? h('a', { href, class: tone }, h('b', null, fmt(n)), h('span', null, label), icon('chev', 18)) : null;
   async function load() {
     const cached = store.get('cache:home', null); if (cached) draw(cached, null); else box.replaceChildren(spinner());
-    let money = null; if (can('dashboard')) { try { money = await api('lostMoney'); } catch (e) {} }
+    const money = null; /* تاب الفلوس الضايعة موقوف مؤقتًا */
     try { const m = await api('home'); store.set('cache:home', m); draw(m, money); } catch (e) { if (!cached) box.replaceChildren(errorBox(e, load)); }
   }
   function draw(m, money) {
