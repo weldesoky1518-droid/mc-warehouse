@@ -56,6 +56,18 @@ async function api(action, args, opts) {
     throw e;
   }
 }
+
+/** شكل المكان: MAIN,A3 -> Main, A3 / OFFICE1,B5 -> Office 1, B5 (الأكواد القديمة بتفضل زي ما هي) */
+function LF(code) {
+  const m = /^([A-Z]+)(\d*),([A-Z]+\d+)$/.exec(String(code || '')); if (!m) return code;
+  return m[1].charAt(0) + m[1].slice(1).toLowerCase() + (m[2] ? ' ' + m[2] : '') + ', ' + m[3];
+}
+const LOC_KEYS = { location: 1, loc: 1, where: 1, own: 1, place: 1 };
+function locWalk(v) {
+  if (Array.isArray(v)) { v.forEach((x, i) => { if (x && typeof x === 'object') locWalk(x); else if (typeof x === 'string' && i < 0) v[i] = x; }); return v; }
+  if (v && typeof v === 'object') for (const k in v) { const x = v[k]; if (LOC_KEYS[k] && typeof x === 'string') v[k] = LF(x); else if (k === 'places' && Array.isArray(x)) v[k] = x.map(LF); else if (x && typeof x === 'object') locWalk(x); }
+  return v;
+}
 async function apiRaw(action, args, opts) {
   opts = opts || {};
   if (!App.apiUrl) throw new ApiError('NO_API', t('api_setup'));
@@ -70,7 +82,7 @@ async function apiRaw(action, args, opts) {
     if (j.code === 'MUST_CHANGE') { store.set('mustChange', true); Shell.render(); }
     throw new ApiError(j.code || 'ERROR', j.error || t('error'));
   }
-  return j.data;
+  return locWalk(j.data);
 }
 function saveSession(d) { App.token = d.token; App.exp = d.exp; store.set('token', d.token); store.set('exp', d.exp); if (d.user) { App.user = d.user; store.set('user', d.user); } }
 function signOut(expired) {
