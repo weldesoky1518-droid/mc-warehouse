@@ -94,12 +94,12 @@ Routes.lookup = { icon: 'search', label: 'lookup', perm: 'lookup', view(main, pa
 } };
 
 Routes.settings = { icon: 'cog', label: 'settings', view(main) {
-  const old = h('input', { class: 'inp', type: 'password', inputmode: 'numeric', placeholder: t('old_pin'), maxlength: 8, dir: 'ltr', autocomplete: 'current-password' }), nw = h('input', { class: 'inp', type: 'password', inputmode: 'numeric', placeholder: t('new_pin'), maxlength: 8, dir: 'ltr', autocomplete: 'new-password' });
+  const old = h('input', { class: 'inp', type: 'password', placeholder: t('old_pin'), maxlength: 72, dir: 'ltr', autocomplete: 'current-password' }), nw = h('input', { class: 'inp', type: 'password', placeholder: t('new_pin') + ' (8+)', maxlength: 72, dir: 'ltr', autocomplete: 'new-password' });
   const snd = h('input', { type: 'checkbox', checked: store.get('sound', true), onchange: e => store.set('sound', e.target.checked) });
   main.append(pageHead(t('settings')), h('div', { class: 'card' }, h('h3', null, App.user.name), h('div', { class: 'muted' }, '@' + App.user.username + ' · ' + App.user.role),
     h('div', { class: 'perm-list' }, App.user.perms.map(p => badge(p)))),
     h('div', { class: 'card' }, h('h3', null, t('language')), LangSwitch(), h('label', { class: 'check' }, snd, h('span', null, 'Sound / صوت'))),
-    h('div', { class: 'card form' }, h('h3', null, t('change_pin')), old, nw, h('button', { class: 'btn', onclick: e => busy(e.currentTarget, async () => { const d = await api('changePin', { oldPin: old.value, newPin: nw.value }); saveSession(d); old.value = nw.value = ''; toast(t('pin_changed'), 'ok'); }) }, t('save'))),
+    h('div', { class: 'card form' }, h('h3', null, t('change_pin')), old, nw, h('button', { class: 'btn', onclick: e => busy(e.currentTarget, async () => { const d = await api('changePin', { oldPin: old.value, newPin: nw.value }); old.value = nw.value = ''; toast(t('pin_changed'), 'ok'); signOut(); }) }, t('save'))),
     h('div', { class: 'card' }, h('p', { class: 'muted small' }, t('install_hint')), h('div', { class: 'ltr muted small' }, App.apiUrl.slice(0, 60) + '…'), h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { store.del('api'); App.apiUrl = App.cfg.API_URL || ''; signOut(); } }, 'API URL'), h('button', { class: 'btn danger', onclick: () => signOut() }, t('logout')))));
 } };
 
@@ -117,7 +117,7 @@ Routes.users = { icon: 'users', label: 'users', perm: 'users', view(main) {
     const isNew = !u, un = h('input', { class: 'inp', placeholder: t('username'), value: u ? u.username : '', disabled: !isNew, dir: 'ltr', autocapitalize: 'off' }), nm = h('input', { class: 'inp', placeholder: t('us_name'), value: u ? u.name : '' });
     const role = h('select', { class: 'inp' }, Object.keys(data.roles).map(r => h('option', { value: r, selected: u ? u.role === r : r === 'receiving' }, r)));
     const ex = (u ? u.extra : '').split(',').map(s => s.trim()).filter(Boolean), boxes = Object.keys(data.perms).map(p => h('label', { class: 'check' }, h('input', { type: 'checkbox', value: p, checked: ex.indexOf(p) >= 0 }), h('span', null, data.perms[p])));
-    const act = h('input', { type: 'checkbox', checked: u ? u.active : true }), pin = h('input', { class: 'inp', type: 'text', inputmode: 'numeric', placeholder: isNew ? t('pin') + ' (4-8)' : t('us_newpin'), maxlength: 8, dir: 'ltr', autocomplete: 'off' });
+    const act = h('input', { type: 'checkbox', checked: u ? u.active : true }), pin = h('input', { class: 'inp', type: 'text', placeholder: (isNew ? t('pin') : t('us_newpin')) + ' (8+)', maxlength: 72, dir: 'ltr', autocomplete: 'off' });
     modal(isNew ? t('us_add') : u.username, h('div', { class: 'form' }, un, nm, h('label', null, t('us_role')), role, h('label', null, t('us_extra')), h('div', { class: 'checks' }, boxes), h('label', { class: 'check' }, act, h('span', null, t('us_active'))), pin),
       close => [h('button', { class: 'btn', onclick: close }, t('cancel')), h('button', { class: 'btn primary', onclick: e => busy(e.currentTarget, async () => {
         await api('userSave', { username: un.value, name: nm.value, role: role.value, extra: boxes.filter(b => b.firstChild.checked).map(b => b.firstChild.value).join(','), active: act.checked, newPin: pin.value || undefined });

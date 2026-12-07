@@ -1,7 +1,7 @@
 /* i18n: عربي (افتراضي) / English. المفتاح → نص. الاستخدام: t('key', {n:3}) */
 const I18N = {
   ar: {
-    app: 'مخزن MC', login: 'تسجيل الدخول', username: 'اسم المستخدم', pin: 'الـ PIN', signin: 'دخول', logout: 'خروج', language: 'اللغة', arabic: 'العربية', english: 'English',
+    app: 'Raff · رَفّ', login: 'تسجيل الدخول', username: 'اسم المستخدم', pin: 'كلمة السر', theme: 'الوضع الفاتح/الغامق', signin: 'دخول', logout: 'خروج', language: 'اللغة', arabic: 'العربية', english: 'English',
     home: 'الرئيسية', lookup: 'استعلام', receiving: 'الاستلام', returns: 'المرتجعات', picking: 'التحضير', exceptions: 'الاستثناءات', dashboard: 'الداشبورد', users: 'المستخدمين', settings: 'الإعدادات',
     loading: 'جاري التحميل…', retry: 'إعادة المحاولة', cancel: 'إلغاء', save: 'حفظ', close: 'إغلاق', confirm: 'تأكيد', back: 'رجوع', refresh: 'تحديث', more: 'تحميل المزيد', none: 'مفيش بيانات', yes: 'نعم', no: 'لا',
     offline: 'مفيش نت — المسح بيتخزن ويتبعت لما النت يرجع', pending: 'في الانتظار', sent: 'اتبعت', error: 'خطأ',
@@ -28,13 +28,13 @@ const I18N = {
     // exceptions
     ex_status: 'الحالة', ex_type: 'النوع', ex_active: 'المفتوحة', ex_all: 'الكل', ex_assigned: 'مسؤول', ex_note: 'ملاحظة', ex_expected: 'متوقع', ex_actual: 'فعلي', ex_diff: 'فرق', ex_edit: 'تعديل الاستثناء',
     // users
-    us_add: 'مستخدم جديد', us_name: 'الاسم', us_role: 'الدور', us_extra: 'صلاحيات إضافية', us_active: 'شغال', us_newpin: 'PIN جديد (اتركه فاضي لو مش هتغيّره)', us_last: 'آخر دخول', us_locked: 'مقفول', us_inactive: 'موقوف',
-    old_pin: 'الـ PIN الحالي', new_pin: 'الـ PIN الجديد', change_pin: 'تغيير الـ PIN', pin_changed: 'اتغيّر الـ PIN', saved: 'اتحفظ', session_end: 'الجلسة انتهت، سجّل دخول تاني',
+    us_add: 'مستخدم جديد', us_name: 'الاسم', us_role: 'الدور', us_extra: 'صلاحيات إضافية', us_active: 'شغال', us_newpin: 'كلمة سر جديدة (اتركه فاضي لو مش هتغيّره)', us_last: 'آخر دخول', us_locked: 'مقفول', us_inactive: 'موقوف',
+    old_pin: 'كلمة السر الحالية', new_pin: 'كلمة السر الجديدة', change_pin: 'تغيير كلمة السر', pin_changed: 'اتغيّرت كلمة السر، سجّل دخول بيها', force_change: 'لأمان حسابك لازم تختار كلمة سر جديدة (8 حروف أو أرقام على الأقل).', saved: 'اتحفظ', session_end: 'الجلسة انتهت، سجّل دخول تاني',
     install: 'تثبيت التطبيق', install_hint: 'من قايمة المتصفح اختار "تثبيت التطبيق" أو "إضافة للشاشة الرئيسية".',
     no_access: 'مفيش صلاحية للشاشة دي', net_err: 'مشكلة في الاتصال بالسيستم', server_slow: 'السيستم بيرد ببطء…'
   },
   en: {
-    app: 'MC Warehouse', login: 'Sign in', username: 'Username', pin: 'PIN', signin: 'Sign in', logout: 'Sign out', language: 'Language', arabic: 'العربية', english: 'English',
+    app: 'Raff', login: 'Sign in', username: 'Username', pin: 'Password', theme: 'Light/Dark mode', signin: 'Sign in', logout: 'Sign out', language: 'Language', arabic: 'العربية', english: 'English',
     home: 'Home', lookup: 'Lookup', receiving: 'Receiving', returns: 'Returns', picking: 'Picking', exceptions: 'Exceptions', dashboard: 'Dashboard', users: 'Users', settings: 'Settings',
     loading: 'Loading…', retry: 'Retry', cancel: 'Cancel', save: 'Save', close: 'Close', confirm: 'Confirm', back: 'Back', refresh: 'Refresh', more: 'Load more', none: 'No data', yes: 'Yes', no: 'No',
     offline: 'Offline — scans are stored and sent when back online', pending: 'Pending', sent: 'Sent', error: 'Error',
@@ -54,8 +54,8 @@ const I18N = {
     pk_status: 'Status', pk_hold: 'Hold order', pk_hold_reason: 'Hold reason', pk_hold_ok: 'Order put on hold', pk_held_tab: 'On hold', pk_list_tab: 'List', pk_release: 'Release to picking', pk_released: 'Will return to picking within a minute',
     pk_refresh: 'Refresh from Shopify', pk_refreshing: 'Pulling from Shopify…', performance: 'Performance', adjustments: 'Adjustments', u_sec: 's', u_min: 'm', d7: '7 days', d30: '30 days', perf_nodata: 'No picking data yet. Numbers start collecting the first time someone ticks an item after this update.', avg_order: 'Avg per order', per_picker: 'Per picker', picker: 'Picker', pcs_hr: 'pcs/hr', perf_note: 'Avg per order = first tick to last tick. Pieces/hour uses active time only.', per_day: 'Pieces per day', per_hour: 'Pieces per hour', sys_speed: 'System speed (avg response)', speed_note: 'Red = slower than 3 s. Resets periodically.', adj_none: 'No adjustments waiting for approval.', adj_approved: 'Approved', adj_rejected: 'Rejected', adj_by: 'Requested by', approve: 'Approve', reject: 'Reject', courier: 'Courier', c_nodata: 'No courier data. Paste the J&T report into the Courier_Paste sheet, then menu: Warehouse > Courier > Import J&T report.', c_last: 'Report updated', c_total: 'Shipments', c_delivery: 'Delivery rate', c_return: 'Return rate', c_recon: 'Returns reconciliation', c_aging: 'Overdue age', c_status: 'Shipment statuses', c_reasons: 'Return reasons', c_accounts: 'Accounts', c_account: 'Account', c_signed: 'Delivered', c_returned: 'Returned', c_list: 'Shipments', c_search: 'Search (waybill / order / account)', c_cpcs: 'J&T', c_reg: 'Registered', c_scan: 'Scanned', g_return: 'Return', g_exret: 'Exchange return', g_ex: 'Exchange', cr0: 'Follow-up (not received)', cr1: 'Partially received', cr2: 'More than J&T', cr3: 'Registered return, J&T says not returned', cr4: 'Scanned, not in report', cr5: 'Received', cr6: 'In transit', cr7: 'Delivered', pk_open_shopify: 'Open in Shopify', pk_view_cards: 'Orders', pk_view_route: 'Route', pk_done_order: 'Order done', pk_undo_order: 'Undo', pk_since: 'since', pk_days: 'd', pk_lines: 'lines', pk_flags: 'Flag', pk_status_hold: 'On hold', pk_status_back: 'Released', pk_status_fulfilled: 'Fulfilled', pk_status_cancelled: 'Cancelled',
     ex_status: 'Status', ex_type: 'Type', ex_active: 'Open', ex_all: 'All', ex_assigned: 'Assigned to', ex_note: 'Note', ex_expected: 'Expected', ex_actual: 'Actual', ex_diff: 'Diff', ex_edit: 'Edit exception',
-    us_add: 'New user', us_name: 'Name', us_role: 'Role', us_extra: 'Extra permissions', us_active: 'Active', us_newpin: 'New PIN (leave empty to keep)', us_last: 'Last login', us_locked: 'Locked', us_inactive: 'Disabled',
-    old_pin: 'Current PIN', new_pin: 'New PIN', change_pin: 'Change PIN', pin_changed: 'PIN changed', saved: 'Saved', session_end: 'Session expired, please sign in again',
+    us_add: 'New user', us_name: 'Name', us_role: 'Role', us_extra: 'Extra permissions', us_active: 'Active', us_newpin: 'New password (leave empty to keep)', us_last: 'Last login', us_locked: 'Locked', us_inactive: 'Disabled',
+    old_pin: 'Current password', new_pin: 'New password', change_pin: 'Change password', pin_changed: 'Password changed, sign in with it', force_change: 'For your account security, choose a new password (8+ characters).', saved: 'Saved', session_end: 'Session expired, please sign in again',
     install: 'Install app', install_hint: 'From the browser menu choose "Install app" or "Add to Home screen".',
     no_access: 'No access to this screen', net_err: 'Cannot reach the system', server_slow: 'The system is slow…'
   }

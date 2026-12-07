@@ -67,13 +67,14 @@ async function apiRaw(action, args, opts) {
   let j; try { j = await res.json(); } catch (e) { throw new ApiError('NET', t('net_err')); }
   if (!j.ok) {
     if (j.code === 'AUTH' && !opts.noAuth) { signOut(true); }
+    if (j.code === 'MUST_CHANGE') { store.set('mustChange', true); Shell.render(); }
     throw new ApiError(j.code || 'ERROR', j.error || t('error'));
   }
   return j.data;
 }
 function saveSession(d) { App.token = d.token; App.exp = d.exp; store.set('token', d.token); store.set('exp', d.exp); if (d.user) { App.user = d.user; store.set('user', d.user); } }
 function signOut(expired) {
-  App.token = ''; App.user = null; store.del('token'); store.del('user'); store.del('exp');
+  App.token = ''; App.user = null; store.del('token'); store.del('user'); store.del('exp'); store.del('mustChange');
   if (expired) toast(t('session_end'), 'warn');
   location.hash = '#/login'; Shell.render();
 }
@@ -126,7 +127,7 @@ const ICONS = {
   x: 'M6 6l12 12M18 6L6 18', camera: 'M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
   truck: 'M3 7h11v9H3zM14 10h4l3 3v3h-7M7.5 19a1.5 1.5 0 1 0 .01 0M17.5 19a1.5 1.5 0 1 0 .01 0',
   check: 'M5 12l5 5L20 7', pause: 'M8 5v14M16 5v14', refresh: 'M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5', ext: 'M14 3h7v7M21 3l-9 9M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5',
-  box: 'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8', more: 'M5 12h.01M12 12h.01M19 12h.01', bolt: 'M13 2L4 14h7l-1 8 9-12h-7z', filter: 'M3 5h18l-7 8v6l-4 2v-8z', upload: 'M12 16V4M7 9l5-5 5 5M5 20h14', scale: 'M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z', clip: 'M9 4h6l1 2h3v15H5V6h3zM9 13l2 2 4-4', chat: 'M4 5h16v11H9l-5 4z', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14'
+  box: 'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8', moon: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z', sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4', more: 'M5 12h.01M12 12h.01M19 12h.01', bolt: 'M13 2L4 14h7l-1 8 9-12h-7z', filter: 'M3 5h18l-7 8v6l-4 2v-8z', upload: 'M12 16V4M7 9l5-5 5 5M5 20h14', scale: 'M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z', clip: 'M9 4h6l1 2h3v15H5V6h3zM9 13l2 2 4-4', chat: 'M4 5h16v11H9l-5 4z', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14'
 };
 function icon(n, size) {
   const s = size || 20, ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
@@ -137,3 +138,20 @@ function icon(n, size) {
 const fmt = n => (n === null || n === undefined || n === '') ? '—' : Number(n).toLocaleString('en-US');
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)).replace(/-/g, '').slice(0, 20);
 const debounce = (fn, ms) => { let to; return (...a) => { clearTimeout(to); to = setTimeout(() => fn(...a), ms); }; };
+
+/* ===== الوضع الفاتح/الغامق: auto (حسب الجهاز) ← light ← dark ===== */
+const Theme = {
+  get() { try { return localStorage.getItem('theme') || 'auto'; } catch (e) { return 'auto'; } },
+  apply() { const m = this.get(), r = document.documentElement; if (m === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', m);
+    const dark = m === 'dark' || (m === 'auto' && matchMedia('(prefers-color-scheme:dark)').matches); const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = dark ? '#070D18' : '#0F1B2D'; },
+  isDark() { const m = this.get(); return m === 'dark' || (m === 'auto' && matchMedia('(prefers-color-scheme:dark)').matches); },
+  toggle() { try { localStorage.setItem('theme', this.isDark() ? 'light' : 'dark'); } catch (e) { } this.apply(); }
+};
+Theme.apply();
+/** لوجو Raff: ثلاث رفوف وعلبة */
+function raffLogo(size, dark) {
+  const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), mk = (n, a) => { const e = document.createElementNS(ns, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  s.setAttribute('viewBox', '0 0 132 132'); s.setAttribute('width', size || 34); s.setAttribute('height', size || 34); s.setAttribute('aria-hidden', 'true');
+  s.append(mk('rect', { width: 132, height: 132, rx: 34, fill: dark ? '#0F1B2D' : '#FFC93C' }), mk('rect', { x: 26, y: 34, width: 80, height: 10, rx: 5, fill: dark ? '#FFC93C' : '#0F1B2D' }), mk('rect', { x: 26, y: 61, width: 80, height: 10, rx: 5, fill: dark ? '#fff' : '#0F1B2D', opacity: .85 }), mk('rect', { x: 26, y: 88, width: 80, height: 10, rx: 5, fill: dark ? '#fff' : '#0F1B2D', opacity: .85 }), mk('rect', { x: 40, y: 14, width: 28, height: 20, rx: 5, fill: dark ? '#FFC93C' : '#0F1B2D' }));
+  return s;
+}

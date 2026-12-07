@@ -32,6 +32,7 @@ const Shell = {
     const root = $('#app'); root.replaceChildren();
     if (!App.apiUrl) return root.append(ApiSetup());
     if (!App.token || !App.user) return root.append(Login());
+    if (store.get('mustChange', false)) return root.append(ForceChange());
     const r = this.route(), def = Routes[r.name] || Routes.home;
     if (def.perm && !can(def.perm)) { this.go('home'); return; }
     const allowed = k => Routes[k] && Routes[k].nav !== false && (!Routes[k].perm || can(Routes[k].perm)), cur = Routes[r.name] ? r.name : 'home';
@@ -43,8 +44,8 @@ const Shell = {
       App.lookerUrl && can('dashboard') ? h('a', { href: App.lookerUrl, target: '_blank', rel: 'noopener' }, icon('chart', 22), h('span', null, t('dashboard'))) : null);
     const main = h('main', { class: 'main', id: 'main' }); this.main = main;
     const online = h('span', { class: 'dot', id: 'net-dot', title: '' });
-    const top = h('header', { class: 'top' }, h('div', { class: 'brand' }, h('span', { class: 'logo' }, icon('box', 20)), h('b', null, t('app'))),
-      h('div', { class: 'top-r' }, online, h('a', { class: 'chip', href: '#/settings' }, App.user.name)));
+    const top = h('header', { class: 'top' }, h('div', { class: 'brand' }, h('span', { class: 'logo-r' }, raffLogo(34, false)), h('b', null, t('app'))),
+      h('div', { class: 'top-r' }, online, h('button', { class: 'chip theme-b', type: 'button', 'aria-label': t('theme'), onclick: e => { Theme.toggle(); const b = e.currentTarget; b.replaceChildren(icon(Theme.isDark() ? 'sun' : 'moon', 18)); } }, icon(Theme.isDark() ? 'sun' : 'moon', 18)), h('a', { class: 'chip', href: '#/settings' }, App.user.name)));
     root.append(h('div', { class: 'shell' }, top, nav, side, main));
     document.title = t(def.label || r.name) + ' · ' + t('app');
     const c = def.view(main, r.param); if (typeof c === 'function') this.cleanup = c;
@@ -63,27 +64,35 @@ function ApiSetup() {
     const old = App.apiUrl; App.apiUrl = u; try { await api('ping', {}, { noAuth: true, timeout: 30000 }); } catch (e) { App.apiUrl = old; throw new Error(t('api_bad')); }
     store.set('api', u); Shell.render();
   });
-  return h('div', { class: 'auth' }, h('div', { class: 'card auth-card' }, h('div', { class: 'logo big' }, icon('box', 34)), h('h1', null, t('api_setup')), h('p', { class: 'muted' }, t('api_hint')), inp, btn, LangSwitch()));
+  return h('div', { class: 'auth' }, h('div', { class: 'card auth-card' }, h('div', { class: 'logo-big' }, raffLogo(64, false)), h('h1', null, t('api_setup')), h('p', { class: 'muted' }, t('api_hint')), inp, btn, LangSwitch()));
 }
 function LangSwitch() {
   return h('div', { class: 'seg lang' }, ['ar', 'en'].map(l => h('button', { class: LANG === l ? 'on' : '', type: 'button', onclick: () => { setLang(l); store.set('lang', l); if (App.token) api('setLang', { lang: l }).catch(() => {}); Shell.render(); } }, l === 'ar' ? 'العربية' : 'English')));
 }
+function ForceChange() {
+  const old = h('input', { class: 'inp', type: 'password', autocomplete: 'current-password', placeholder: t('old_pin'), maxlength: 72, dir: 'ltr' }), nw = h('input', { class: 'inp', type: 'password', autocomplete: 'new-password', placeholder: t('new_pin') + ' (8+)', maxlength: 72, dir: 'ltr' });
+  const err = h('div', { class: 'err', role: 'alert' }), btn = h('button', { class: 'btn primary block', type: 'submit' }, t('save'));
+  const form = h('form', { onsubmit: e => { e.preventDefault(); err.textContent = ''; btn.disabled = true;
+    api('changePin', { oldPin: old.value, newPin: nw.value }).then(() => { store.set('mustChange', false); toast(t('pin_changed'), 'ok'); location.hash = '#/home'; signOut(); }).catch(ex => { err.textContent = ex.message; btn.disabled = false; });
+  } }, h('p', { class: 'muted' }, t('force_change')), old, nw, err, btn);
+  return h('div', { class: 'auth' }, h('div', { class: 'card auth-card' }, h('div', { class: 'logo-big' }, raffLogo(64, false)), h('h1', null, t('change_pin')), form, h('button', { class: 'btn block', type: 'button', onclick: () => signOut() }, t('logout'))));
+}
 function Login() {
   const u = h('input', { class: 'inp', autocomplete: 'username', autocapitalize: 'off', autocorrect: 'off', placeholder: t('username'), 'aria-label': t('username'), value: store.get('lastUser', ''), dir: 'ltr' });
-  const p = h('input', { class: 'inp', type: 'password', inputmode: 'numeric', autocomplete: 'current-password', placeholder: t('pin'), 'aria-label': t('pin'), maxlength: 8, dir: 'ltr' });
+  const p = h('input', { class: 'inp', type: 'password', autocomplete: 'current-password', placeholder: t('pin'), 'aria-label': t('pin'), maxlength: 72, dir: 'ltr' });
   const err = h('div', { class: 'err', role: 'alert' });
   const btn = h('button', { class: 'btn primary block', type: 'submit' }, t('signin'));
   const form = h('form', { onsubmit: e => { e.preventDefault(); err.textContent = '';
     btn.disabled = true; btn.classList.add('busy');
     (async () => {
-      const d = await api('login', { username: u.value, pin: p.value }, { noAuth: true }); store.set('lastUser', u.value.trim().toLowerCase()); saveSession(d);
+      const d = await api('login', { username: u.value, pin: p.value }, { noAuth: true }); store.set('lastUser', u.value.trim().toLowerCase()); saveSession(d); store.set('mustChange', !!d.mustChange);
       if (d.user.lang) { setLang(d.user.lang); store.set('lang', d.user.lang); }
       const me = await api('me').catch(() => null); if (me) App.lookerUrl = me.lookerUrl || '';
       location.hash = '#/home'; Shell.render();
     })().catch(ex => { err.textContent = ex.message; p.value = ''; p.focus(); btn.disabled = false; btn.classList.remove('busy'); });
   } }, u, p, err, btn);
   setTimeout(() => (u.value ? p : u).focus(), 50);
-  return h('div', { class: 'auth' }, h('div', { class: 'card auth-card' }, h('div', { class: 'logo big' }, icon('box', 34)), h('h1', null, t('app')), form, LangSwitch()));
+  return h('div', { class: 'auth' }, h('div', { class: 'card auth-card' }, h('div', { class: 'logo-big' }, raffLogo(64, false)), h('h1', null, t('app')), form, LangSwitch()));
 }
 async function boot() {
   setLang(store.get('lang', 'ar'));
