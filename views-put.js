@@ -27,7 +27,7 @@ Routes.putaway = { icon: 'box', label: 'putaway', perm: 'putaway', view(main) {
   main.append(pageHead(t('putaway')), h('p', { class: 'muted' }, t('pt_hint')), sp.el, fb, h('h4', { class: 'sec-h' }, t('pt_last')), recent);
   if (can('putaway')) main.append(h('h4', { class: 'sec-h' }, t('pt_rules')), h('p', { class: 'muted small' }, t('pt_rules_h')), rulesBox);
   drawLast(); sp.focus();
-  let lvl = Number(store.get('pt:lvl', 2)) || 2, onlyMissing = false, qv = '';
+  let lvl = Number(store.get('pt:lvl', 2)) || 2, onlyMissing = true, qv = '', deptNames = {};
   async function loadRules() {
     if (!can('putaway')) return; const list = h('div', { class: 'list card' }), info = h('div', { class: 'muted small' });
     const lvls = [[1, t('pl_l1')], [2, t('pl_l2')], [3, t('pl_l3')], [4, t('pl_l4')]];
@@ -43,13 +43,13 @@ Routes.putaway = { icon: 'box', label: 'putaway', perm: 'putaway', view(main) {
     async function draw() {
       list.replaceChildren(spinner());
       try {
-        const d = await api('placeTree', { level: lvl, missing: onlyMissing, q: qv });
+        const d = await api('placeTree', { level: lvl, missing: onlyMissing, q: qv }); deptNames = d.names || {};
         info.textContent = (d.hasMore ? t('pl_more') + ' · ' : '') + fmt(d.rulesCount) + ' ' + t('pl_rules_n') + ' · ' + fmt(d.noPlace) + ' ' + t('pl_nop') + (d.bad.length ? ' · ' + t('pl_bad') + ': ' + d.bad.slice(0, 3).join(' , ') : '');
         list.replaceChildren(...(d.rows.length ? d.rows.map(r => {
           const inh = !r.own && r.places.length ? t('pl_inh') + ' ' + r.places.join(' / ') : '';
           const inp = h('input', { class: 'inp pl-in ltr', list: 'pl-locs', value: r.own, placeholder: r.places.length ? r.places[0] : t('pl_ph'), disabled: !can('config'),
             onchange: async e => { try { await api('placeSave', { prefix: r.key, place: e.target.value }); toast(t('saved'), 'ok'); draw(); } catch (x) { toast(x.message, 'bad', 5000); } } });
-          return h('div', { class: 'li static' + (r.nop === r.skus ? ' warn' : ''), style: 'align-items:flex-start;flex-wrap:wrap' }, h('div', { class: 'li-main' }, h('b', { class: 'ltr' }, r.key), h('div', { class: 'muted small' }, fmt(r.skus) + ' ' + t('pl_skus') + ' · ' + fmt(r.pieces) + ' ' + t('pl_pcs') + (r.nop && r.nop < r.skus ? ' · ' + fmt(r.nop) + ' ' + t('pl_nop') : '')), inh ? h('div', { class: 'muted small' }, inh) : null), inp);
+          return h('div', { class: 'li static' + (r.nop === r.skus ? ' warn' : ''), style: 'align-items:flex-start;flex-wrap:wrap' }, h('div', { class: 'li-main' }, h('b', { class: 'ltr' }, r.key), deptNames[r.key.split('/')[0]] ? h('span', { class: 'muted small' }, ' · ' + deptNames[r.key.split('/')[0]]) : null, h('div', { class: 'muted small' }, fmt(r.skus) + ' ' + t('pl_skus') + ' · ' + fmt(r.pieces) + ' ' + t('pl_pcs') + (r.nop && r.nop < r.skus ? ' · ' + fmt(r.nop) + ' ' + t('pl_nop') : '')), inh ? h('div', { class: 'muted small' }, inh) : null), inp);
         }) : [h('div', { class: 'muted', style: 'padding:12px' }, t('pl_empty'))]));
       } catch (e) { list.replaceChildren(errorBox(e, draw)); }
     }

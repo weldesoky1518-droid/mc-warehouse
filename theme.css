@@ -118,3 +118,9 @@ h2{font-size:1.65rem;font-weight:800;margin:.2rem 0 .8rem}
 :root[data-theme=dark] .nav,:root[data-theme=dark] .top{background:#070D18}
 .btn.primary{box-shadow:0 8px 18px -10px rgba(15,27,45,.6)}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* v11 تحليلات تفصيلية */
+.fbar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.fbar .inp{min-width:130px;flex:1 1 130px}
+.hb{display:grid;gap:8px}.hb-r{display:grid;grid-template-columns:minmax(80px,32%) 1fr auto;gap:10px;align-items:center;font-size:.92rem}
+.hb-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb-t{height:10px;border-radius:6px;background:var(--line,#E3E6EC);overflow:hidden}.hb-t i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#FFC93C,#E8A400)}
+.kpi.warn{border-inline-start-color:#E5484D}
+.seg.tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}.seg.tabs::-webkit-scrollbar{display:none}.seg.tabs a{white-space:nowrap;flex:0 0 auto}

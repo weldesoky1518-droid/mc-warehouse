@@ -85,12 +85,13 @@ function barChart(data, key, label) {   // data: [{d, ...}]
 }
 Routes.analytics = { icon: 'chart', label: 'analytics', perm: 'dashboard', view(main, tab) {
   const rng = Number(store.get('an:days', 30)) || 30;
-  const tabs = h('div', { class: 'seg tabs' }, [['', 'an_ov'], ['items', 'an_items'], ['team', 'an_team']].map(x => h('a', { class: (tab || '') === x[0] ? 'on' : '', href: '#/analytics' + (x[0] ? '/' + x[0] : '') }, t(x[1]))));
+  const tabs = h('div', { class: 'seg tabs' }, [['', 'an_ov'], ['items', 'an_items'], ['team', 'an_team'], ['onhand', 'an_oh'], ['shopify', 'an_sh'], ['shipping', 'an_ship']].map(x => h('a', { class: (tab || '') === x[0] ? 'on' : '', href: '#/analytics' + (x[0] ? '/' + x[0] : '') }, t(x[1]))));
   const days = h('div', { class: 'seg' }, [7, 30, 90].map(n => h('button', { class: n === rng ? 'on' : '', onclick: () => { store.set('an:days', n); Shell.render(); } }, t('an_d' + n))));
   const box = h('div'); main.append(pageHead(t('analytics')), tabs, h('div', { class: 'row' }, days, h('span')), box);
   (async function load() {
     box.replaceChildren(spinner());
     try {
+      if (tab === 'onhand' || tab === 'shopify' || tab === 'shipping') return await AnX(tab, box, rng, load);
       const a = await api('analytics', { days: rng }); box.replaceChildren();
       const kpi = (l, v, s) => h('div', { class: 'kpi' }, h('small', { class: 'muted' }, l), h('b', null, v), s ? h('small', { class: 'muted' }, s) : null);
       if (!tab) {
