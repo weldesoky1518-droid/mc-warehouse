@@ -124,3 +124,8 @@ h2{font-size:1.65rem;font-weight:800;margin:.2rem 0 .8rem}
 .hb-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb-t{height:10px;border-radius:6px;background:var(--line,#E3E6EC);overflow:hidden}.hb-t i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#FFC93C,#E8A400)}
 .kpi.warn{border-inline-start-color:#E5484D}
 .seg.tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}.seg.tabs::-webkit-scrollbar{display:none}.seg.tabs a{white-space:nowrap;flex:0 0 auto}
+/* v11.3 قايمة منسدلة ببحث جواها */
+.combo{position:relative}.combo-b{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:start;cursor:pointer;min-height:44px}.combo-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.combo-p{position:absolute;inset-inline:0;top:calc(100% + 4px);z-index:60;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.4);padding:8px}
+.combo-l{max-height:260px;overflow:auto;margin-top:6px}.combo-o{padding:10px;border-radius:8px;cursor:pointer;word-break:break-word}.combo-o:hover,.combo-o.on{background:rgba(255,201,60,.2)}.combo-o.muted{cursor:default}
+.linkf{overflow:visible}.linkf .combo{margin-bottom:8px}

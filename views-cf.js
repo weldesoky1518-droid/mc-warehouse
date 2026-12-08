@@ -18,8 +18,28 @@ function scanInto(input) {
 }
 const scanBtn = inp => h('button', { class: 'btn small icon-text', type: 'button', 'aria-label': t('loc_scan'), onclick: () => scanInto(inp) }, icon('camera', 16));
 (function () { const add = (L, o) => { for (const k in o) if (!(k in I18N[L])) I18N[L][k] = o[k]; };
-add('ar', { lc_rules: 'قاعدة', lc_del_q: 'المكان {c} مربوط بـ {n} صنف و{m} قاعدة. لو مسحته الربط ده هيتفك والأصناف هترجع من غير مكان. تكمّل؟', lc_wh: 'المخزن', lc_cab: 'الدولاب', lc_sh: 'الرف', lc_opts: 'تعديل القايمة', lc_opts_h: 'اكتب كل خيار في سطر', lc_preview: 'الكود:', lc_pick_place: 'اختار المكان', lc_pick_dept: 'اختار القسم', lc_pick_item: 'اختار الكود واللون', lc_all_dept: 'كل القسم', lc_all_colors: 'كل الألوان', lc_find: 'دوّر على كود', lc_link_ok: 'اتربط', lc_link_h: 'اختار المكان، وبعدين القسم، وبعدين الكود باللون. كل المقاسات (UPC) بتتربط لوحدها، وأي مقاس جديد بيوصل بياخد نفس المكان.', lc_manual: 'ربط يدوي بباركودات', lc_filter: 'فلتر', lc_empty_f: 'مفيش أماكن بالفلتر ده', lc_need3: 'اختار المخزن والدولاب والرف', lc_moved: 'اتغيّر الكود. المكان القديم فيه أصناف، سيبته زي ما هو', lc_scan_bad: 'الكود ده مش بشكل «Main, A3»' });
-add('en', { lc_rules: 'rules', lc_del_q: 'Location {c} is linked to {n} items and {m} rules. Deleting it unlinks them and they return to no location. Continue?', lc_wh: 'Warehouse', lc_cab: 'Cabinet', lc_sh: 'Shelf', lc_opts: 'Edit list', lc_opts_h: 'One option per line', lc_preview: 'Code:', lc_pick_place: 'Pick location', lc_pick_dept: 'Pick department', lc_pick_item: 'Pick code and color', lc_all_dept: 'Whole department', lc_all_colors: 'All colors', lc_find: 'Find a code', lc_link_ok: 'Linked', lc_link_h: 'Pick the location, then the department, then the code with color. Every size (UPC) links automatically, and new sizes get the same location.', lc_manual: 'Link by barcodes', lc_filter: 'Filter', lc_empty_f: 'No locations match', lc_need3: 'Pick warehouse, cabinet and shelf', lc_moved: 'Code changed. The old location has items, so it was kept', lc_scan_bad: 'Code is not like "Main, A3"' }); })();
+add('ar', { lc_rules: 'قاعدة', lc_del_q: 'المكان {c} مربوط بـ {n} صنف و{m} قاعدة. لو مسحته الربط ده هيتفك والأصناف هترجع من غير مكان. تكمّل؟', lc_search: 'ابحث…', lc_need_all: 'اختار القسم والكود واللون والمخزن والدولاب والرف', lc_wh: 'المخزن', lc_cab: 'الدولاب', lc_sh: 'الرف', lc_opts: 'تعديل القايمة', lc_opts_h: 'اكتب كل خيار في سطر', lc_preview: 'الكود:', lc_pick_place: 'اختار المكان', lc_pick_dept: 'اختار القسم', lc_pick_item: 'اختار الكود واللون', lc_all_dept: 'كل القسم', lc_all_colors: 'كل الألوان', lc_find: 'دوّر على كود', lc_link_ok: 'اتربط', lc_link_h: 'اختار المكان، وبعدين القسم، وبعدين الكود باللون. كل المقاسات (UPC) بتتربط لوحدها، وأي مقاس جديد بيوصل بياخد نفس المكان.', lc_manual: 'ربط يدوي بباركودات', lc_filter: 'فلتر', lc_empty_f: 'مفيش أماكن بالفلتر ده', lc_need3: 'اختار المخزن والدولاب والرف', lc_moved: 'اتغيّر الكود. المكان القديم فيه أصناف، سيبته زي ما هو', lc_scan_bad: 'الكود ده مش بشكل «Main, A3»' });
+add('en', { lc_rules: 'rules', lc_del_q: 'Location {c} is linked to {n} items and {m} rules. Deleting it unlinks them and they return to no location. Continue?', lc_search: 'Search…', lc_need_all: 'Pick department, code and color, warehouse, cabinet and shelf', lc_wh: 'Warehouse', lc_cab: 'Cabinet', lc_sh: 'Shelf', lc_opts: 'Edit list', lc_opts_h: 'One option per line', lc_preview: 'Code:', lc_pick_place: 'Pick location', lc_pick_dept: 'Pick department', lc_pick_item: 'Pick code and color', lc_all_dept: 'Whole department', lc_all_colors: 'All colors', lc_find: 'Find a code', lc_link_ok: 'Linked', lc_link_h: 'Pick the location, then the department, then the code with color. Every size (UPC) links automatically, and new sizes get the same location.', lc_manual: 'Link by barcodes', lc_filter: 'Filter', lc_empty_f: 'No locations match', lc_need3: 'Pick warehouse, cabinet and shelf', lc_moved: 'Code changed. The old location has items, so it was kept', lc_scan_bad: 'Code is not like "Main, A3"' }); })();
+
+/** قايمة منسدلة فيها بحث جوّاها (أول حاجة في القايمة) */
+function combo(ph) {
+  let opts = [], val = '', lab = ''; const me = { value: '', onChange: null };
+  const txt = h('span', { class: 'combo-t muted' }, ph), btn = h('button', { type: 'button', class: 'inp combo-b', 'aria-haspopup': 'listbox' }, txt, h('span', { class: 'combo-c' }, '▾')), wrap = h('div', { class: 'combo' }, btn);
+  let pop = null;
+  const label = () => { txt.textContent = lab || ph; txt.classList.toggle('muted', !lab); };
+  const outside = e => { if (!wrap.contains(e.target)) close(); };
+  function close() { if (pop) { pop.remove(); pop = null; document.removeEventListener('mousedown', outside, true); } }
+  const pick = o => { val = o.value; lab = o.label; me.value = val; label(); close(); if (me.onChange) me.onChange(val); };
+  btn.addEventListener('click', () => {
+    if (pop) return close();
+    const q = h('input', { class: 'inp combo-q', type: 'search', placeholder: t('lc_search'), dir: 'auto', 'aria-label': ph }), ul = h('div', { class: 'combo-l', role: 'listbox' });
+    const draw = () => { const s = q.value.trim().toUpperCase(); ul.replaceChildren(); let n = 0; for (const o of opts) { if (s && !(o.hay || o.label).toUpperCase().includes(s)) continue; if (++n > 200) break; ul.append(h('div', { class: 'combo-o' + (o.value === val ? ' on' : ''), role: 'option', onclick: () => pick(o) }, o.label)); } if (!n) ul.append(h('div', { class: 'combo-o muted' }, t('none_d'))); };
+    q.addEventListener('input', draw); q.addEventListener('keydown', e => { if (e.key === 'Escape') close(); if (e.key === 'Enter') { e.preventDefault(); const f = ul.querySelector('.combo-o:not(.muted)'); if (f) f.click(); } });
+    pop = h('div', { class: 'combo-p' }, q, ul); wrap.append(pop); draw(); q.focus(); document.addEventListener('mousedown', outside, true);
+  });
+  return Object.assign(me, { el: wrap, setOptions(o) { opts = o; if (val && !o.find(x => x.value === val)) me.clear(); }, clear() { val = ''; lab = ''; me.value = ''; label(); } });
+}
+const placeCode = (w, c, s) => String(w).toUpperCase().replace(/\s+/g, '') + ',' + String(c).toUpperCase() + s;
 function locScreen(box) {
   let opts = { warehouse: [], cabinet: [], shelf: [] }, rows = [], editCode = '';
   const mkSel = (ph, vals, cur) => { const s = h('select', { class: 'inp sm', 'aria-label': ph }, h('option', { value: '' }, ph), vals.map(v => h('option', { value: v }, v))); if (cur !== undefined) s.value = cur; return s; };
@@ -31,7 +51,7 @@ function locScreen(box) {
     const ta = h('textarea', { class: 'inp', rows: 10, dir: 'ltr' }); ta.value = opts[key].join('\n'); let close;
     close = modal(t('lc_opts') + ': ' + ph, h('div', { class: 'form' }, h('div', { class: 'muted small' }, t('lc_opts_h')), ta), () => [h('button', { class: 'btn primary', onclick: e => busy(e.currentTarget, async () => { opts = await api('locOptionsSave', { key, values: ta.value.split(/\r?\n/) }); drawSel(); close(); toast(t('saved'), 'ok'); }) }, t('save')), h('button', { class: 'btn', onclick: () => close() }, t('cancel'))]);
   } }, icon('cog', 16));
-  const drawSel = () => { fillSel(selW, t('lc_wh'), opts.warehouse); fillSel(selC, t('lc_cab'), opts.cabinet); fillSel(selS, t('lc_sh'), opts.shelf); fillSel(fW, t('lc_wh'), opts.warehouse); fillSel(fC, t('lc_cab'), opts.cabinet); fillSel(fS, t('lc_sh'), opts.shelf); upPv(); };
+  const drawSel = () => { fillSel(selW, t('lc_wh'), opts.warehouse); fillSel(selC, t('lc_cab'), opts.cabinet); fillSel(selS, t('lc_sh'), opts.shelf); fillSel(fW, t('lc_wh'), opts.warehouse); fillSel(fC, t('lc_cab'), opts.cabinet); fillSel(fS, t('lc_sh'), opts.shelf); cWh.setOptions(opts.warehouse.map(v => ({ value: v, label: v }))); cCab.setOptions(opts.cabinet.map(v => ({ value: v, label: v }))); cSh.setOptions(opts.shelf.map(v => ({ value: v, label: v }))); upPv(); };
   const scan = () => { const tmp = h('input'); tmp.addEventListener('change', () => { const m = /^(.+?)\s*[,\s-]\s*([A-Za-z])\s*(\d+)$/.exec(tmp.value.trim()); if (!m) return toast(t('lc_scan_bad'), 'bad'); const wh = opts.warehouse.find(w => w.toUpperCase().replace(/\s+/g, '') === m[1].toUpperCase().replace(/\s+/g, '')) || m[1]; fillSel(selW, t('lc_wh'), opts.warehouse, wh); fillSel(selC, t('lc_cab'), opts.cabinet, m[2].toUpperCase()); fillSel(selS, t('lc_sh'), opts.shelf, m[3]); upPv(); }); scanInto(tmp); };
   const saveBtn = h('button', { class: 'btn primary', onclick: e => busy(e.currentTarget, async () => {
     if (!(selW.value && selC.value && selS.value)) return toast(t('lc_need3'), 'bad');
@@ -43,41 +63,39 @@ function locScreen(box) {
   const fW = h('select', { class: 'inp sm' }), fC = h('select', { class: 'inp sm' }), fS = h('select', { class: 'inp sm' }), list = h('div');
   [fW, fC, fS].forEach(s => s.addEventListener('change', () => drawList()));
   const fbar = h('div', { class: 'fbar' }, h('span', { class: 'muted small' }, t('lc_filter')), fW, fC, fS);
-  // الربط
-  const pPlace = h('select', { class: 'inp' }), pDept = h('select', { class: 'inp' }), pFind = h('input', { class: 'inp', type: 'search', placeholder: t('lc_find'), 'aria-label': t('lc_find'), dir: 'ltr' }), pItem = h('select', { class: 'inp' });
-  let itemRows = [], deptName = '';
+  // الربط: القسم > الكود واللون > المخزن > الدولاب > الرف (كل واحدة قايمة فيها بحث جواها)
+  const cDept = combo(t('lc_pick_dept')), cItem = combo(t('lc_pick_item')), cWh = combo(t('lc_wh')), cCab = combo(t('lc_cab')), cSh = combo(t('lc_sh'));
+  let itemRows = [];
   const drawItems = () => {
-    const q = pFind.value.trim().toUpperCase(), keep = pItem.value; pItem.replaceChildren(h('option', { value: '' }, t('lc_pick_item')));
-    if (!pDept.value) return;
-    const seen = new Set(); pItem.append(h('option', { value: pDept.value }, t('lc_all_dept') + ' ' + pDept.value));
-    for (const r of itemRows) { if (q && !(r.code + r.color).toUpperCase().includes(q)) continue;
-      const ck = pDept.value + '/' + r.season + '/' + r.code; if (!seen.has(ck)) { seen.add(ck); pItem.append(h('option', { value: ck }, r.code + ' · ' + t('lc_all_colors') + ' · ' + r.season)); }
-      pItem.append(h('option', { value: r.key }, r.code + ' · ' + (r.color || '—') + ' · ' + r.season + ' — ' + r.upcs + ' UPC' + (r.place ? '  →  ' + r.place : ''))); }
-    if (keep) pItem.value = keep;
+    const out = []; if (cDept.value) { out.push({ value: cDept.value, label: t('lc_all_dept') + ' ' + cDept.value }); const seen = new Set();
+      for (const r of itemRows) { const ck = cDept.value + '/' + r.season + '/' + r.code; if (!seen.has(ck)) { seen.add(ck); out.push({ value: ck, label: r.code + ' · ' + t('lc_all_colors') + ' · ' + r.season, hay: r.code }); }
+        out.push({ value: r.key, label: r.code + ' · ' + (r.color || '—') + ' · ' + r.season + ' — ' + r.upcs + ' UPC' + (r.place ? '  →  ' + r.place : ''), hay: r.code + ' ' + r.color }); } }
+    cItem.setOptions(out);
   };
-  pDept.addEventListener('change', async () => { itemRows = []; drawItems(); if (!pDept.value) return; try { const d = await api('skuOptions', { dept: pDept.value }); itemRows = d.rows; drawItems(); } catch (e) { toast(e.message, 'bad'); } });
-  pFind.addEventListener('input', drawItems);
-  const aUp = h('textarea', { class: 'inp', rows: 3, dir: 'ltr', placeholder: t('loc_upcs') });
+  cDept.onChange = async () => { cItem.clear(); itemRows = []; drawItems(); try { const d = await api('skuOptions', { dept: cDept.value }); itemRows = d.rows; drawItems(); } catch (e) { toast(e.message, 'bad'); } };
   const linkBtn = h('button', { class: 'btn primary block', onclick: e => busy(e.currentTarget, async () => {
-    if (!pPlace.value || !pItem.value) return toast(t('lc_pick_place') + ' + ' + t('lc_pick_item'), 'bad');
-    await api('placeSave', { prefix: pItem.value, place: pPlace.value }); toast(t('lc_link_ok'), 'ok'); const d = await api('skuOptions', { dept: pDept.value }); itemRows = d.rows; drawItems(); await load();
+    if (!(cDept.value && cItem.value && cWh.value && cCab.value && cSh.value)) return toast(t('lc_need_all'), 'bad');
+    const code = placeCode(cWh.value, cCab.value, cSh.value);
+    if (!rows.find(r => r.code === code)) await api('locSave', { warehouse: cWh.value, cabinet: cCab.value, shelf: cSh.value, note: '' });
+    await api('placeSave', { prefix: cItem.value, place: code }); toast(t('lc_link_ok') + ' → ' + LF(code), 'ok');
+    const d = await api('skuOptions', { dept: cDept.value }); itemRows = d.rows; drawItems(); await load();
   }) }, t('loc_link'));
-  const manual = h('details', { class: 'card' }, h('summary', null, t('lc_manual')), aUp, h('button', { class: 'btn block', onclick: e => busy(e.currentTarget, async () => { if (!pPlace.value) return toast(t('lc_pick_place'), 'bad'); const r = await api('setLocation', { code: pPlace.value, skuPrefix: '', upcs: aUp.value.split(/[\s,;]+/).filter(Boolean) }); toast(t('loc_changed', { n: r.changed }), 'ok'); load(); }) }, t('loc_link')));
-  box.append(h('div', { class: 'muted small' }, t('loc_hint')), h('div', { class: 'card' }, addRow), fbar, list, h('h3', null, t('loc_assign')), h('div', { class: 'muted small' }, t('lc_link_h')), h('div', { class: 'card form' }, pPlace, pDept, pFind, pItem, linkBtn), manual);
+  const aUp = h('textarea', { class: 'inp', rows: 3, dir: 'ltr', placeholder: t('loc_upcs') });
+  const manual = h('details', { class: 'card' }, h('summary', null, t('lc_manual')), aUp, h('button', { class: 'btn block', onclick: e => busy(e.currentTarget, async () => { if (!(cWh.value && cCab.value && cSh.value)) return toast(t('lc_need_all'), 'bad'); const r = await api('setLocation', { code: placeCode(cWh.value, cCab.value, cSh.value), skuPrefix: '', upcs: aUp.value.split(/[\s,;]+/).filter(Boolean) }); toast(t('loc_changed', { n: r.changed }), 'ok'); load(); }) }, t('loc_link')));
+  box.append(h('div', { class: 'muted small' }, t('loc_hint')), h('div', { class: 'card' }, addRow), fbar, list, h('h3', null, t('loc_assign')), h('div', { class: 'muted small' }, t('lc_link_h')), h('div', { class: 'card form linkf' }, cDept.el, cItem.el, cWh.el, cCab.el, cSh.el, linkBtn), manual);
   const drawList = () => {
     const r = rows.filter(x => (!fW.value || x.warehouse === fW.value) && (!fC.value || x.cabinet === fC.value) && (!fS.value || x.shelf === fS.value));
     list.replaceChildren(r.length ? h('div', { class: 'list card' }, r.map(x => h('div', { class: 'li static' }, h('div', { class: 'li-main' }, h('b', { class: 'ltr' }, LF(x.code)), h('div', { class: 'muted small' }, [x.warehouse, x.cabinet && t('lc_cab') + ' ' + x.cabinet, x.shelf && t('lc_sh') + ' ' + x.shelf, x.note].filter(Boolean).join(' · '))),
       h('div', { class: 'li-side' }, h('small', null, fmt(x.items) + ' ' + t('loc_items') + (x.rules ? ' · ' + x.rules + ' ' + t('lc_rules') : '')),
         h('button', { class: 'btn small', onclick: () => { editCode = x.code; fillSel(selW, t('lc_wh'), opts.warehouse, x.warehouse || ''); fillSel(selC, t('lc_cab'), opts.cabinet, x.cabinet || ''); fillSel(selS, t('lc_sh'), opts.shelf, x.shelf || ''); note.value = x.note || ''; upPv(); addRow.scrollIntoView({ block: 'center', behavior: 'smooth' }); toast(t('loc_editing') + ' ' + LF(x.code), 'ok'); } }, t('loc_edit')),
         h('button', { class: 'btn small', onclick: e => busy(e.currentTarget, async () => { if (x.items || x.rules) { if (!(await confirmBox(t('lc_del_q', { n: x.items || 0, m: x.rules || 0, c: LF(x.code) }), t('loc_del')))) return; await api('locDeleteForce', { code: x.code }); } else await api('locDelete', { code: x.code }); toast(t('saved'), 'ok'); load(); }) }, t('loc_del'))))) ) : h('div', { class: 'card empty' }, rows.length ? t('lc_empty_f') : t('loc_none')));
-    const kp = pPlace.value; pPlace.replaceChildren(h('option', { value: '' }, t('lc_pick_place')), ...rows.map(x => h('option', { value: x.code }, LF(x.code)))); pPlace.value = kp;
   };
   async function load() {
     list.replaceChildren(spinner());
     try { const [o, d] = await Promise.all([api('locOptions'), api('locList')]); opts = o; rows = d.rows; if (!selW.options.length || selW.options.length < 2) drawSel(); drawList(); }
     catch (e) { list.replaceChildren(errorBox(e, load)); }
   }
-  (async () => { try { const d = await api('skuOptions', {}); pDept.replaceChildren(h('option', { value: '' }, t('lc_pick_dept')), ...d.depts.map(x => h('option', { value: x.key }, x.key + (x.name ? ' ' + x.name : '') + ' (' + x.upcs + ')'))); } catch (e) { } })();
+  (async () => { try { const d = await api('skuOptions', {}); cDept.setOptions(d.depts.map(x => ({ value: x.key, label: x.key + (x.name ? ' ' + x.name : '') + ' (' + x.upcs + ')', hay: x.key + ' ' + x.name }))); } catch (e) { } })();
   load();
 }
 Routes.ask.view = function (main) {
