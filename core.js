@@ -59,8 +59,8 @@ async function api(action, args, opts) {
 
 /** شكل المكان: MAIN,A3 -> Main, A3 / OFFICE1,B5 -> Office 1, B5 (الأكواد القديمة بتفضل زي ما هي) */
 function LF(code) {
-  const m = /^([A-Z]+)(\d*),([A-Z]+\d+)$/.exec(String(code || '')); if (!m) return code;
-  return m[1].charAt(0) + m[1].slice(1).toLowerCase() + (m[2] ? ' ' + m[2] : '') + ', ' + m[3];
+  const m = /^([A-Z]+)(\d*),(?:([^,]+),)?([A-Z]+\d+)$/.exec(String(code || '')); if (!m) return code;
+  return m[1].charAt(0) + m[1].slice(1).toLowerCase() + (m[2] ? ' ' + m[2] : '') + (m[3] ? ', ' + m[3] : '') + ', ' + m[4];
 }
 const LOC_KEYS = { location: 1, loc: 1, where: 1, own: 1, place: 1 };
 function locWalk(v) {
