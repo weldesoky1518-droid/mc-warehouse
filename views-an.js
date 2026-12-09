@@ -54,3 +54,34 @@ async function AnX(tab, box, rng, reload) {
     ...sec(t('s_status'), hbars(d.byStatus, 'k', 'n')), ...sec(t('s_acc'), anTable(d.byAccount, [r => h('span', null, r.k), r => h('b', null, fmt(r.n)), r => h('small', null, fmt(r.signed) + ' ✓ · ' + fmt(r.returned) + ' ↩')])), ...sec(t('s_reason'), hbars(d.reasons, 'k', 'n')),
     ...sec(t('s_att'), hbars(d.attempts, 'k', 'n')), ...sec(t('s_stuck'), anTable(d.stuck, [r => h('span', { class: 'ltr' }, r.waybill), r => h('b', null, r.status), r => h('small', null, r.account + ' · ' + (r.last_scan || ''))])));
 }
+
+/* ---- عدّاد استهلاك قاعدة البيانات ---- */
+function usageBar(label, used, limit, pct, left) {
+  const lvl = pct >= 90 ? 'bad' : pct >= 70 ? 'warn' : 'ok';
+  return h('div', { class: 'us-row ' + lvl }, h('div', { class: 'us-h' }, h('b', null, label), h('span', { class: 'ltr' }, fmt(used) + ' / ' + fmt(limit) + '  (' + pct + '%)')),
+    h('div', { class: 'hb-t' }, h('i', { style: 'width:' + Math.min(100, pct) + '%' })), h('small', { class: 'muted' }, t('us_left') + ': ' + fmt(left)));
+}
+function cfgUsage(box) {
+  const load = async fresh => {
+    box.replaceChildren(h('div', { class: 'card empty' }, h('b', null, '…')));
+    try {
+      const u = await api('usageMeter', fresh ? { fresh: 1 } : {});
+      if (!u.configured) { box.replaceChildren(h('div', { class: 'card' }, h('h4', null, t('us_setup_h')), h('ol', { class: 'us-steps' }, ['us_s1', 'us_s2', 'us_s3', 'us_s4', 'us_s5', 'us_s6'].map(k => h('li', null, t(k)))), h('p', { class: 'muted small' }, t('us_note')))); return; }
+      box.replaceChildren(h('div', { class: 'card' }, h('h4', null, t('us_title')),
+        usageBar(t('us_reads'), u.read, u.limits.read, u.readPct, u.readLeft), usageBar(t('us_writes'), u.write, u.limits.write, u.writePct, u.writeLeft),
+        h('p', { class: 'muted small' }, t('us_reset') + ' ' + u.hours + ' ' + t('us_hours')),
+        h('button', { class: 'btn', onclick: () => load(true) }, t('us_refresh'))),
+        u.top && u.top.length ? h('div', { class: 'card' }, h('h4', { class: 'sec-h' }, t('us_top')), u.top.map(x => h('div', { class: 'us-q' }, h('code', { class: 'ltr' }, x.query), h('small', { class: 'muted' }, fmt(x.read) + ' ' + t('us_rows') + ' · ' + fmt(x.count) + ' ' + t('us_times'))))) : null);
+    } catch (e) { box.replaceChildren(errorBox(e, () => load())); }
+  };
+  load();
+}
+/* تنبيه للمدير لو الاستهلاك عدّى 70% (مرة كل نص ساعة على الأكتر) */
+(function () {
+  let last = 0;
+  const check = async () => {
+    if (!App.token || !can('config') || Date.now() - last < 1800000) return; last = Date.now();
+    try { const u = await api('usageMeter', {}); if (u.configured) { const p = Math.max(u.readPct, u.writePct); if (p >= 70) toast(t('us_warn') + ' ' + p + '%', 'warn', 8000); } } catch (e) {}
+  };
+  window.addEventListener('hashchange', () => setTimeout(check, 1500)); setTimeout(check, 5000);
+})();

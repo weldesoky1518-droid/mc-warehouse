@@ -35,7 +35,7 @@ const OUTBOX_OK = ['pickingDone', 'handoverScan'];
 const Outbox = {
   items: store.get('outbox', []), timer: null,
   save() { store.set('outbox', this.items); Outbox.banner(); },
-  banner(on) { if (on !== undefined) this.degraded = !!on; document.body.classList.toggle('degraded', !!(this.degraded || this.items.length)); const b = document.getElementById('deg-bar'); if (b) b.textContent = t('degraded') + (this.items.length ? ' (' + this.items.length + ')' : ''); },
+  banner(on) { if (on !== undefined) this.degraded = !!on; document.body.classList.toggle('degraded', !!(this.degraded || this.items.length)); const b = document.getElementById('deg-bar'); if (b) b.textContent = t('degraded') + (this.items.length ? ' (' + this.items.length + ')' : '') + (this.cachedAt ? ' — ' + t('cached_at') + ' ' + new Date(this.cachedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : ''); },
   add(action, args) { this.items.push({ action, args, t: Date.now() }); this.save(); this.kick(60000); },
   kick(ms) { clearTimeout(this.timer); this.timer = setTimeout(() => this.flush(), ms); },
   async flush() {
@@ -48,9 +48,20 @@ const Outbox = {
     this.banner(false);
   }
 };
+/* قراءات بتتحفظ نسخة منها على الجهاز: لو النت أو حد قاعدة البيانات وقف نعرض آخر نسخة بدل ما الشاشة تفضى */
+const READ_CACHE = ['pickingList'];
+const rcKey = (action, args) => 'rc:' + action + ':' + JSON.stringify(args || {});
 async function api(action, args, opts) {
-  try { return await apiRaw(action, args, opts); }
+  try {
+    const d = await apiRaw(action, args, opts);
+    if (READ_CACHE.includes(action) && !(args && args.offset)) { try { store.set(rcKey(action, args), { t: Date.now(), d }); } catch (x) {} if (Outbox.cachedAt) { Outbox.cachedAt = 0; Outbox.banner(false); } }
+    return d;
+  }
   catch (e) {
+    if ((e.code === 'NET' || e.code === 'DB_LIMIT') && READ_CACHE.includes(action) && !(args && args.offset)) {
+      const c = store.get(rcKey(action, args), null);
+      if (c && c.d) { Outbox.banner(e.code === 'DB_LIMIT'); Outbox.cachedAt = c.t; Outbox.banner(); return Object.assign({}, c.d, { _cached: c.t }); }
+    }
     if ((e.code === 'NET' || e.code === 'DB_LIMIT') && OUTBOX_OK.includes(action)) { Outbox.add(action, args); Outbox.banner(e.code === 'DB_LIMIT'); return { queued: true }; }
     if (e.code === 'DB_LIMIT') Outbox.banner(true);
     throw e;
