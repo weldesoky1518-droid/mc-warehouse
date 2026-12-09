@@ -86,8 +86,8 @@ async function apiRaw(action, args, opts) {
   const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), opts.timeout || 90000);
   try {
     res = await fetch(App.apiUrl, { method: 'POST', body: JSON.stringify({ action, token: opts.noAuth ? '' : App.token, args: args || {} }), redirect: 'follow', signal: ctl.signal });
-  } catch (e) { throw new ApiError('NET', t('net_err')); } finally { clearTimeout(to); }
-  let j; try { j = await res.json(); } catch (e) { throw new ApiError('NET', t('net_err')); }
+  } catch (e) { throw new ApiError('NET', t('net_err') + ' [' + (e && e.name === 'AbortError' ? 'timeout' : navigator.onLine === false ? 'offline' : 'blocked') + ' · ' + String(App.apiUrl).replace(/^https?:\/\//, '').split('/')[0] + ']'); } finally { clearTimeout(to); }
+  let j; try { j = await res.json(); } catch (e) { throw new ApiError('NET', t('net_err') + ' [HTTP ' + res.status + ']'); }
   if (!j.ok) {
     if (j.code === 'AUTH' && !opts.noAuth) { signOut(true); }
     if (j.code === 'MUST_CHANGE') { store.set('mustChange', true); Shell.render(); }
