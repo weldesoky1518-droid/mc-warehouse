@@ -35,7 +35,7 @@ const OUTBOX_OK = ['pickingDone', 'handoverScan'];
 const Outbox = {
   items: store.get('outbox', []), timer: null,
   save() { store.set('outbox', this.items); Outbox.banner(); },
-  banner(on) { if (on !== undefined) this.degraded = !!on; document.body.classList.toggle('degraded', !!(this.degraded || this.items.length)); const b = document.getElementById('deg-bar'); if (b) b.textContent = t('degraded') + (this.items.length ? ' (' + this.items.length + ')' : '') + (this.cachedAt ? ' — ' + t('cached_at') + ' ' + new Date(this.cachedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : ''); },
+  banner(on) { if (on !== undefined) this.degraded = !!on; document.body.classList.toggle('degraded', !!(this.degraded || this.items.length || this.sbOn)); const b = document.getElementById('deg-bar'); if (b) b.textContent = (this.sbOn && !this.degraded ? t('sb_on') : t('degraded')) + (this.items.length ? ' (' + this.items.length + ')' : '') + (this.cachedAt ? ' — ' + t('cached_at') + ' ' + new Date(this.cachedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : ''); },
   add(action, args) { this.items.push({ action, args, t: Date.now() }); this.save(); this.kick(60000); },
   kick(ms) { clearTimeout(this.timer); this.timer = setTimeout(() => this.flush(), ms); },
   async flush() {
@@ -88,6 +88,7 @@ async function apiRaw(action, args, opts) {
     res = await fetch(App.apiUrl, { method: 'POST', body: JSON.stringify({ action, token: opts.noAuth ? '' : App.token, args: args || {} }), redirect: 'follow', signal: ctl.signal });
   } catch (e) { throw new ApiError('NET', t('net_err') + ' [' + (e && e.name === 'AbortError' ? 'timeout' : navigator.onLine === false ? 'offline' : 'blocked') + ' · ' + String(App.apiUrl).replace(/^https?:\/\//, '').split('/')[0] + ']'); } finally { clearTimeout(to); }
   let j; try { j = await res.json(); } catch (e) { throw new ApiError('NET', t('net_err') + ' [HTTP ' + res.status + ']'); }
+  if (!!j.sb !== !!Outbox.sbOn) { Outbox.sbOn = !!j.sb; Outbox.banner(); } // الرد جه من النسخة الاحتياطية؟
   if (!j.ok) {
     if (j.code === 'AUTH' && !opts.noAuth) { signOut(true); }
     if (j.code === 'MUST_CHANGE') { store.set('mustChange', true); Shell.render(); }

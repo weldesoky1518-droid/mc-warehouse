@@ -85,3 +85,30 @@ function cfgUsage(box) {
   };
   window.addEventListener('hashchange', () => setTimeout(check, 1500)); setTimeout(check, 5000);
 })();
+
+/* ---- القاعدة الاحتياطية ---- */
+function cfgStandby(box) {
+  const load = async () => {
+    box.replaceChildren(h('div', { class: 'card empty' }, h('b', null, '…')));
+    try {
+      const s = await api('standbyStatus', {});
+      if (!s.enabled && s.reason === 'no-binding') { box.replaceChildren(h('div', { class: 'card' }, h('p', null, t('sb_none')))); return; }
+      const core = (s.tables || []).filter(x => !x.optional), big = (s.tables || []).filter(x => x.optional && /catalog|shopify/.test(x.t));
+      const st = !s.enabled ? [t('sb_off'), 'bad'] : s.failover ? [t('sb_live'), 'warn'] : s.coreDone ? [t('sb_ready'), 'ok'] : [t('sb_copying'), 'warn'];
+      const act = (label, fn, cls) => h('button', { class: 'btn ' + (cls || ''), onclick: e => busy(e.currentTarget, async () => { const r = await fn(); if (r && r.message) toast(r.message, 'ok', 6000); load(); }) }, label);
+      box.replaceChildren(h('div', { class: 'card' }, h('h4', null, t('sb_title')), h('p', null, badge(st[0], st[1])),
+        s.failover ? h('p', { class: 'muted small' }, t('sb_since') + ' ' + (s.since || '').replace('T', ' ').slice(0, 16) + ' · ' + t('sb_why') + ': ' + (s.reason || '') + (s.detail ? ' (' + s.detail.slice(0, 80) + ')' : '')) : null,
+        h('div', { class: 'us-row ' + (s.coreDone ? 'ok' : 'warn') }, h('div', { class: 'us-h' }, h('b', null, t('sb_core')), h('span', { class: 'ltr' }, core.filter(x => x.done).length + ' / ' + core.length)), h('div', { class: 'hb-t' }, h('i', { style: 'width:' + (core.length ? Math.round(core.filter(x => x.done).length * 100 / core.length) : 0) + '%' }))),
+        big.length ? h('div', { class: 'us-row ' + (big.every(x => x.done) ? 'ok' : 'warn') }, h('div', { class: 'us-h' }, h('b', null, t('sb_big')), h('span', { class: 'ltr' }, big.map(x => fmt(x.rows)).join(' + ') + ' ' + t('sb_rows'))), h('div', { class: 'hb-t' }, h('i', { style: 'width:' + (big.every(x => x.done) ? 100 : 40) + '%' }))) : null,
+        s.wait ? h('p', { class: 'muted small' }, t('sb_wait')) : null,
+        h('p', { class: 'muted small' }, t('sb_journal') + ': ' + fmt(s.journal)),
+        s.drift ? h('p', { class: 'badge bad' }, t('sb_drift')) : null,
+        s.mirrorErr ? h('p', { class: 'muted small ltr' }, t('sb_err') + ': ' + s.mirrorErr) : null),
+        h('div', { class: 'card' },
+          s.failover ? act(t('sb_back'), () => api('standbyTest', { on: false }), 'primary block') : act(t('sb_test'), async () => { if (!(await confirmBox(t('sb_test_q')))) return null; return api('standbyTest', { on: true }); }, 'block'),
+          h('p', { class: 'muted small' }, t('sb_test_hint')),
+          h('div', { class: 'row' }, act(t('sb_verify'), () => api('standbyVerify', {}, { timeout: 120000 })), act(t('sb_reseed'), async () => { if (!(await confirmBox(t('sb_reseed_q')))) return null; return api('standbyReseed', {}); }))));
+    } catch (e) { box.replaceChildren(errorBox(e, () => load())); }
+  };
+  load();
+}
