@@ -116,11 +116,18 @@ Routes.users = { icon: 'users', label: 'users', perm: 'users', view(main) {
     if (!data) return;
     const isNew = !u, un = h('input', { class: 'inp', placeholder: t('username'), value: u ? u.username : '', disabled: !isNew, dir: 'ltr', autocapitalize: 'off' }), nm = h('input', { class: 'inp', placeholder: t('us_name'), value: u ? u.name : '' });
     const role = h('select', { class: 'inp' }, Object.keys(data.roles).map(r => h('option', { value: r, selected: u ? u.role === r : r === 'receiving' }, r)));
-    const ex = (u ? u.extra : '').split(',').map(s => s.trim()).filter(Boolean), boxes = Object.keys(data.perms).map(p => h('label', { class: 'check' }, h('input', { type: 'checkbox', value: p, checked: ex.indexOf(p) >= 0 }), h('span', null, data.perms[p])));
+    // الصلاحيات في مجموعات. اللي جاية من الدور بتظهر متعلّمة ومقفولة، والباقي هو الإضافي
+    const GROUPS = [['grp_wh', ['receiving', 'receiving_approve', 'returns', 'putaway', 'picking', 'hold', 'count', 'handover', 'exceptions']], ['grp_rep', ['courier', 'dashboard', 'performance', 'compare']], ['grp_adj', ['adjust', 'adjust_approve']], ['grp_loc', ['locations']], ['grp_sys', ['config', 'import', 'sync', 'ask', 'ai_apply', 'users']]];
+    const ex = (u ? u.extra : '').split(',').map(s => s.trim()).filter(Boolean), ALWAYS = ['home', 'lookup'], seen = new Set(ALWAYS);
+    const mk = p => h('label', { class: 'check' }, h('input', { type: 'checkbox', value: p, checked: ex.indexOf(p) >= 0 }), h('span', null, data.perms[p]), h('small', { class: 'muted' }));
+    const boxes = [], groups = GROUPS.map(([g, ps]) => { const ls = ps.filter(p => data.perms[p]).map(p => { seen.add(p); const b = mk(p); boxes.push(b); return b; }); return ls.length ? h('div', { class: 'perm-grp' }, h('h6', null, t(g)), ls) : null; });
+    const rest = Object.keys(data.perms).filter(p => !seen.has(p)).map(p => { const b = mk(p); boxes.push(b); return b; }); if (rest.length) groups.push(h('div', { class: 'perm-grp' }, h('h6', null, t('grp_other')), rest));
+    const fromRole = () => { const rp = String(data.roles[role.value] || '').split(/[,;\s]+/); boxes.forEach(b => { const i = b.firstChild, g = rp.includes('*') || rp.includes(i.value); b.lastChild.textContent = g ? ' ' + t('us_from_role') : ''; i.disabled = g; if (g) i.checked = true; else if (i._was !== undefined) i.checked = i._was; }); };
+    boxes.forEach(b => b.firstChild.addEventListener('change', e => { e.target._was = e.target.checked; })); role.addEventListener('change', () => { boxes.forEach(b => b.firstChild.disabled = false); fromRole(); }); fromRole();
     const act = h('input', { type: 'checkbox', checked: u ? u.active : true }), pin = h('input', { class: 'inp', type: 'text', placeholder: (isNew ? t('pin') : t('us_newpin')) + ' (8+)', maxlength: 72, dir: 'ltr', autocomplete: 'off' });
-    modal(isNew ? t('us_add') : u.username, h('div', { class: 'form' }, un, nm, h('label', null, t('us_role')), role, h('label', null, t('us_extra')), h('div', { class: 'checks' }, boxes), h('label', { class: 'check' }, act, h('span', null, t('us_active'))), pin),
+    modal(isNew ? t('us_add') : u.username, h('div', { class: 'form' }, un, nm, h('label', null, t('us_role')), role, h('label', null, t('us_extra')), h('div', { class: 'checks' }, groups), h('label', { class: 'check' }, act, h('span', null, t('us_active'))), pin),
       close => [h('button', { class: 'btn', onclick: close }, t('cancel')), h('button', { class: 'btn primary', onclick: e => busy(e.currentTarget, async () => {
-        await api('userSave', { username: un.value, name: nm.value, role: role.value, extra: boxes.filter(b => b.firstChild.checked).map(b => b.firstChild.value).join(','), active: act.checked, newPin: pin.value || undefined });
+        await api('userSave', { username: un.value, name: nm.value, role: role.value, extra: boxes.filter(b => b.firstChild.checked && !b.firstChild.disabled).map(b => b.firstChild.value).join(','), active: act.checked, newPin: pin.value || undefined });
         toast(t('saved'), 'ok'); close(); load();
       }) }, t('save'))]);
   }
