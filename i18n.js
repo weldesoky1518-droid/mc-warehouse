@@ -1,6 +1,7 @@
 /* i18n: عربي (افتراضي) / English. المفتاح → نص. الاستخدام: t('key', {n:3}) */
 const I18N = {
   ar: {
+    dev_name: 'اسم الجهاز (مثال: موبايل محمود)', dev_name_hint: 'بيظهر في سجل النشاط عشان نعرف مين دخل منين',
     app: 'Raff · رَفّ', login: 'تسجيل الدخول', username: 'اسم المستخدم', pin: 'كلمة السر', theme: 'الوضع الفاتح/الغامق', signin: 'دخول', logout: 'خروج', language: 'اللغة', arabic: 'العربية', english: 'English',
     home: 'الرئيسية', lookup: 'استعلام', receiving: 'الاستلام', returns: 'المرتجعات', picking: 'التحضير', exceptions: 'الاستثناءات', dashboard: 'الداشبورد', users: 'المستخدمين', settings: 'الإعدادات',
     loading: 'جاري التحميل…', retry: 'إعادة المحاولة', cancel: 'إلغاء', save: 'حفظ', close: 'إغلاق', confirm: 'تأكيد', back: 'رجوع', refresh: 'تحديث', more: 'تحميل المزيد', none: 'مفيش بيانات', yes: 'نعم', no: 'لا',
@@ -34,6 +35,7 @@ const I18N = {
     no_access: 'مفيش صلاحية للشاشة دي', net_err: 'مشكلة في الاتصال بالسيستم', server_slow: 'السيستم بيرد ببطء…'
   },
   en: {
+    dev_name: 'Device name (e.g. Mahmoud\'s phone)', dev_name_hint: 'Shown in the activity log so we know who signed in from where',
     app: 'Raff', login: 'Sign in', username: 'Username', pin: 'Password', theme: 'Light/Dark mode', signin: 'Sign in', logout: 'Sign out', language: 'Language', arabic: 'العربية', english: 'English',
     home: 'Home', lookup: 'Lookup', receiving: 'Receiving', returns: 'Returns', picking: 'Picking', exceptions: 'Exceptions', dashboard: 'Dashboard', users: 'Users', settings: 'Settings',
     loading: 'Loading…', retry: 'Retry', cancel: 'Cancel', save: 'Save', close: 'Close', confirm: 'Confirm', back: 'Back', refresh: 'Refresh', more: 'Load more', none: 'No data', yes: 'Yes', no: 'No',
