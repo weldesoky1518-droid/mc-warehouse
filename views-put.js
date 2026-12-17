@@ -34,11 +34,11 @@ Routes.putaway = { icon: 'box', label: 'putaway', perm: 'putaway', view(main) {
     const seg = h('div', { class: 'seg' }, lvls.map(([n, lab]) => h('button', { class: n === lvl ? 'on' : '', onclick: () => { lvl = n; store.set('pt:lvl', n); loadRules(); } }, lab)));
     const search = h('input', { class: 'inp ltr', placeholder: t('pl_search'), value: qv, oninput: e => { qv = e.target.value; clearTimeout(search._t); search._t = setTimeout(draw, 350); } });
     const miss = h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: onlyMissing, onchange: e => { onlyMissing = e.target.checked; draw(); } }), ' ', t('pl_missing'));
-    const bulk = can('config') ? h('button', { class: 'btn small', onclick: bulkModal }, t('pl_bulk')) : null;
+    const bulk = can('locations') ? h('button', { class: 'btn small', onclick: bulkModal }, t('pl_bulk')) : null;
     let locCodes = []; try { locCodes = (await api('locList')).rows.map(r => r.code); } catch (e) { }
     const dl = h('datalist', { id: 'pl-locs' }, locCodes.map(c => h('option', { value: c })));
     const nk = h('input', { class: 'inp ltr', placeholder: t('pl_key_ph'), autocapitalize: 'characters' }), np = h('input', { class: 'inp ltr', placeholder: t('pl_loc_ph'), list: 'pl-locs', autocapitalize: 'characters' });
-    const add = can('config') ? h('div', { class: 'row-gap' }, nk, np, h('button', { class: 'btn primary', onclick: e => busy(e.currentTarget, async () => { await api('placeSave', { prefix: nk.value, place: np.value }); toast(t('saved'), 'ok'); nk.value = ''; np.value = ''; draw(); }) }, t('pl_add'))) : null;
+    const add = can('locations') ? h('div', { class: 'row-gap' }, nk, np, h('button', { class: 'btn primary', onclick: e => busy(e.currentTarget, async () => { await api('placeSave', { prefix: nk.value, place: np.value }); toast(t('saved'), 'ok'); nk.value = ''; np.value = ''; draw(); }) }, t('pl_add'))) : null;
     rulesBox.replaceChildren(dl, add, h('div', { class: 'row-gap' }, search, miss, bulk), info, list);
     async function draw() {
       list.replaceChildren(spinner());
@@ -47,7 +47,7 @@ Routes.putaway = { icon: 'box', label: 'putaway', perm: 'putaway', view(main) {
         info.textContent = (d.hasMore ? t('pl_more') + ' · ' : '') + fmt(d.rulesCount) + ' ' + t('pl_rules_n') + ' · ' + fmt(d.noPlace) + ' ' + t('pl_nop') + (d.bad.length ? ' · ' + t('pl_bad') + ': ' + d.bad.slice(0, 3).join(' , ') : '');
         list.replaceChildren(...(d.rows.length ? d.rows.map(r => {
           const inh = !r.own && r.places.length ? t('pl_inh') + ' ' + r.places.join(' / ') : '';
-          const inp = h('input', { class: 'inp pl-in ltr', list: 'pl-locs', value: r.own, placeholder: r.places.length ? r.places[0] : t('pl_ph'), disabled: !can('config'),
+          const inp = h('input', { class: 'inp pl-in ltr', list: 'pl-locs', value: r.own, placeholder: r.places.length ? r.places[0] : t('pl_ph'), disabled: !can('locations'),
             onchange: async e => { try { await api('placeSave', { prefix: r.key, place: e.target.value }); toast(t('saved'), 'ok'); draw(); } catch (x) { toast(x.message, 'bad', 5000); } } });
           return h('div', { class: 'li static' + (r.nop === r.skus ? ' warn' : ''), style: 'align-items:flex-start;flex-wrap:wrap' }, h('div', { class: 'li-main' }, h('b', { class: 'ltr' }, r.key), deptNames[r.key.split('/')[0]] ? h('span', { class: 'muted small' }, ' · ' + deptNames[r.key.split('/')[0]]) : null, h('div', { class: 'muted small' }, fmt(r.skus) + ' ' + t('pl_skus') + ' · ' + fmt(r.pieces) + ' ' + t('pl_pcs') + (r.nop && r.nop < r.skus ? ' · ' + fmt(r.nop) + ' ' + t('pl_nop') : '')), inh ? h('div', { class: 'muted small' }, inh) : null), inp);
         }) : [h('div', { class: 'muted', style: 'padding:12px' }, t('pl_empty'))]));

@@ -79,13 +79,20 @@ function locWalk(v) {
   if (v && typeof v === 'object') for (const k in v) { const x = v[k]; if (LOC_KEYS[k] && typeof x === 'string') v[k] = LF(x); else if (k === 'places' && Array.isArray(x)) v[k] = x.map(LF); else if (x && typeof x === 'object') locWalk(x); }
   return v;
 }
+// معرّف الجهاز: رقم عشوائي بيتحفظ على الجهاز، واسم بيكتبه المستخدم في شاشة الدخول. بيظهروا في سجل النشاط
+const Device = {
+  info() {
+    let id = store.get('devId', ''); if (!id) { try { id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)).replace(/[^\w-]/g, '').slice(0, 36); } catch (e) { id = 'd' + Date.now(); } store.set('devId', id); }
+    return { id, name: store.get('devName', '') };
+  }
+};
 async function apiRaw(action, args, opts) {
   opts = opts || {};
   if (!App.apiUrl) throw new ApiError('NO_API', t('api_setup'));
   let res;
   const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), opts.timeout || 90000);
   try {
-    res = await fetch(App.apiUrl, { method: 'POST', body: JSON.stringify({ action, token: opts.noAuth ? '' : App.token, args: args || {} }), redirect: 'follow', signal: ctl.signal });
+    res = await fetch(App.apiUrl, { method: 'POST', body: JSON.stringify({ action, token: opts.noAuth ? '' : App.token, args: args || {}, dev: Device.info() }), redirect: 'follow', signal: ctl.signal });
   } catch (e) { throw new ApiError('NET', t('net_err') + ' [' + (e && e.name === 'AbortError' ? 'timeout' : navigator.onLine === false ? 'offline' : 'blocked') + ' · ' + String(App.apiUrl).replace(/^https?:\/\//, '').split('/')[0] + ']'); } finally { clearTimeout(to); }
   let j; try { j = await res.json(); } catch (e) { throw new ApiError('NET', t('net_err') + ' [HTTP ' + res.status + ']'); }
   if (!!j.sb !== !!Outbox.sbOn) { Outbox.sbOn = !!j.sb; Outbox.banner(); } // الرد جه من النسخة الاحتياطية؟
