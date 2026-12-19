@@ -9,6 +9,7 @@
     ch_all: 'الكل', ch_solved: 'اتحلّت بنفسه', ch_handed: 'اتحوّلت لموظف', ch_wait: 'مستنية موافقتك', ch_noreply: 'العميل ما ردّش', ch_open: 'مفتوحة', ch_empty: 'مفيش محادثات بالفلتر ده',
     ch_view: 'افتح المحادثة', ch_hide: 'اقفل المحادثة', ch_reason: 'سبب التحويل', ch_agreed: 'اتفقوا على', ch_turns: 'رسائل العميل', ch_by: 'بدأها', ch_customer: 'العميل', ch_bot: 'البوت',
     r_angry: 'العميل زعلان', r_discount: 'طلب خصم', r_policy_unknown: 'سؤال خارج السياسات', r_order_problem: 'مشكلة في الأوردر', r_payment: 'دفع أو استرداد', r_custom_request: 'طلب خاص', r_other: 'سبب تاني', r_all: 'كل الأسباب',
+    rq_note: 'الموافقة هنا بتسجّل قرارك بس. بعد الموافقة عدّل الأوردر في شوبيفاي بنفسك، البوت مبيعدّلش في الأوردرات.', rq_pending: 'مستنية قرار', rq_approved: 'اتوافق عليها', rq_rejected: 'اترفضت', rq_approve: 'موافقة', rq_reject: 'رفض', rq_empty: 'مفيش طلبات في القسم ده', rq_reason: 'السبب', rq_by: 'القرار', rq_cn: 'ملاحظة القرار (اختياري)', rq_ok: 'اتسجّل القرار', cs_requests: 'الطلبات',
     fb_note: 'الأوردرات دي مأخوذة من حالة شركة الشحن. الزرار بيبدأ محادثة البوت مع العميل بس، وكل نقطة فيدباك بتتسجّل منظّمة للتحليلات.', fb_delivered: 'اتسلّمت (آخر 14 يوم)', fb_late: 'متأخرة (أكتر من 5 أيام في الشحن)', fb_returned: 'مرتجعة (آخر 30 يوم)', fb_empty: 'مفيش أوردرات في القسم ده دلوقتي',
     fb_days_d: 'من', fb_days_s: 'يوم في الشحن', fb_since: 'يوم من التسليم', fb_attempts: 'محاولات التسليم', fb_cr: 'سبب الشحن', fb_got: 'الفيدباك المسجّل', fb_none: 'لسه مفيش فيدباك مسجّل',
     as_delivery: 'التوصيل', as_courier: 'المندوب', as_product: 'المنتج', as_service: 'الخدمة', as_delay: 'التأخير', as_return_reason: 'سبب المرتجع', as_other: 'أخرى', se_positive: 'إيجابي', se_neutral: 'محايد', se_negative: 'سلبي' });
@@ -20,6 +21,7 @@
     ch_all: 'All', ch_solved: 'Solved by bot', ch_handed: 'Handed to staff', ch_wait: 'Awaiting your approval', ch_noreply: 'No reply', ch_open: 'Open', ch_empty: 'No chats for this filter',
     ch_view: 'Open chat', ch_hide: 'Close chat', ch_reason: 'Handoff reason', ch_agreed: 'Agreed', ch_turns: 'Customer messages', ch_by: 'Started by', ch_customer: 'Customer', ch_bot: 'Bot',
     r_angry: 'Customer upset', r_discount: 'Discount request', r_policy_unknown: 'Question outside policies', r_order_problem: 'Order problem', r_payment: 'Payment or refund', r_custom_request: 'Special request', r_other: 'Other', r_all: 'All reasons',
+    rq_note: 'Approving only records your decision. Edit the order in Shopify yourself afterwards; the bot never edits orders.', rq_pending: 'Awaiting decision', rq_approved: 'Approved', rq_rejected: 'Rejected', rq_approve: 'Approve', rq_reject: 'Reject', rq_empty: 'No requests in this section', rq_reason: 'Reason', rq_by: 'Decision', rq_cn: 'Decision note (optional)', rq_ok: 'Decision recorded', cs_requests: 'Requests',
     fb_note: 'Orders come from the courier status. The button only starts the bot chat; every feedback point is stored in structured form for analytics.', fb_delivered: 'Delivered (last 14 days)', fb_late: 'Late (over 5 days in shipping)', fb_returned: 'Returned (last 30 days)', fb_empty: 'No orders in this section right now',
     fb_days_d: 'From', fb_days_s: 'days in shipping', fb_since: 'days since delivery', fb_attempts: 'Delivery attempts', fb_cr: 'Courier reason', fb_got: 'Recorded feedback', fb_none: 'No feedback recorded yet',
     as_delivery: 'Delivery', as_courier: 'Courier', as_product: 'Product', as_service: 'Service', as_delay: 'Delay', as_return_reason: 'Return reason', as_other: 'Other', se_positive: 'Positive', se_neutral: 'Neutral', se_negative: 'Negative' });
@@ -161,8 +163,32 @@
     load();
   }
 
+  // ---- الطلبات: اللي العميل اتفق عليه مع البوت (بدل قطعة / تبديل / مرتجع / تغيير مقاس) وبيستنى قرارك ----
+  function requestsTab(main) {
+    let st = 'pending'; const chips = h('div', { class: 'seg tabs' }), list = h('div');
+    main.append(h('p', { class: 'muted small' }, t('rq_note')), chips, list);
+    function card(r) {
+      const note = h('input', { type: 'text', placeholder: t('rq_cn'), 'aria-label': t('rq_cn'), maxlength: 300 });
+      const decide = (d, btn) => async () => { await busy(btn, () => api('reqDecide', { id: r.id, decision: d, note: note.value })); toast(t('rq_ok'), 'ok'); load(); };
+      const yes = h('button', { class: 'btn small primary', type: 'button' }, t('rq_approve')), no = h('button', { class: 'btn small', type: 'button' }, t('rq_reject'));
+      yes.onclick = decide('approved', yes); no.onclick = decide('rejected', no);
+      const item = [r.title, r.color, r.size ? '(' + r.size + ')' : ''].filter(Boolean).join(' ') + (r.price ? ' — ' + r.price : '');
+      return h('div', { class: 'card pad' },
+        h('div', { class: 'li-main' }, h('b', { class: 'ltr' }, r.num), ' ', badge(r.label, 'brand'), ' ', r.status !== 'pending' ? badge(t('rq_' + r.status) + (r.decided_by ? ' · ' + r.decided_by : ''), r.status === 'approved' ? 'ok' : 'bad') : null),
+        h('div', null, item), r.reason ? h('div', { class: 'small' }, t('rq_reason') + ': ' + r.reason) : null, r.note ? h('div', { class: 'small muted' }, r.note) : null,
+        r.decision_note ? h('div', { class: 'small muted' }, t('rq_by') + ': ' + r.decision_note) : null,
+        r.status === 'pending' ? h('div', null, note, h('div', { class: 'row' }, yes, no)) : null);
+    }
+    async function load() {
+      chips.replaceChildren(...['pending', 'approved', 'rejected'].map(x => h('a', { class: st === x ? 'on' : '', href: 'javascript:void(0)', onclick: () => { st = x; load(); } }, t('rq_' + x))));
+      list.replaceChildren(spinner());
+      try { const d = await api('reqList', { status: st }); list.replaceChildren(...(d.requests.length ? d.requests.map(card) : [h('p', { class: 'muted pad' }, t('rq_empty'))])); } catch (e) { list.replaceChildren(errorBox(e, load)); }
+    }
+    load();
+  }
+
   // ---- التاب الأم: خدمة العملاء ----
-  const TABS = [['', 'cs_missing', missingTab], ['chats', 'cs_chats', chatsTab], ['feedback', 'cs_feedback', feedbackTab], ['analytics', 'cs_analytics', null]];
+  const TABS = [['', 'cs_missing', missingTab], ['requests', 'cs_requests', requestsTab], ['chats', 'cs_chats', chatsTab], ['feedback', 'cs_feedback', feedbackTab], ['analytics', 'cs_analytics', null]];
   Routes.chatbot = { icon: 'list', label: 'chatbot', perm: 'chatbot', view(main, tab) {
     const cur = TABS.find(x => x[0] === (tab || '') && x[2]) || TABS[0], box = h('div');
     main.append(pageHead(t('cs')), h('div', { class: 'seg tabs' }, TABS.map(x => x[2]
