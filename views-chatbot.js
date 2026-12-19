@@ -1,18 +1,28 @@
 /* ===== قطع ناقصة: الأوردرات اللي فيها قطعة ناقصة، وزرار بيبدأ محادثة الشات بوت مع العميل ===== */
 (function () {
   const add = (L, o) => { for (const k in o) if (!(k in I18N[L])) I18N[L][k] = o[k]; };
-  add('ar', { chatbot: 'قطع ناقصة (شات بوت)', cb_empty: 'مفيش أوردرات فيها قطع ناقصة دلوقتي', cb_missing: 'القطعة الناقصة', cb_other: 'باقي القطع', cb_cust: 'بيانات العميل', cb_cust_load: 'اعرض بيانات العميل',
+  add('ar', { chatbot: 'خدمة العملاء', cb_empty: 'مفيش أوردرات فيها قطع ناقصة دلوقتي', cb_missing: 'القطعة الناقصة', cb_other: 'باقي القطع', cb_cust: 'بيانات العميل', cb_cust_load: 'اعرض بيانات العميل',
     cb_start: 'ابدأ المحادثة', cb_start_sel: 'ابدأ المحادثة للمحدد', cb_resend: 'ابدأ تاني', cb_open: 'افتح المحادثة', cb_confirm: 'البوت هيبدأ محادثة مع العميل على الأوردر ده. متأكد؟', cb_confirm_n: 'البوت هيبدأ محادثة مع العملاء المحددين. متأكد؟',
     cb_select: 'تحديد', cb_max: 'أقصى عدد في المرة: 10', cb_done: 'تم', cb_province: 'المحافظة', cb_phone: 'واتساب', cb_none_sel: 'حدد أوردر واحد على الأقل',
-    cb_note: 'الزرار بيبدأ المحادثة بس. الشات بوت بيرد ويقترح بدايل، وأي اختيار بيستنى موافقتك قبل أي تعديل على الأوردر.', cb_pcs: 'قطعة', cb_short: 'ناقص' });
-  add('en', { chatbot: 'Missing items (chatbot)', cb_empty: 'No orders with missing items right now', cb_missing: 'Missing item', cb_other: 'Other items', cb_cust: 'Customer', cb_cust_load: 'Show customer details',
+    cb_note: 'الزرار بيبدأ المحادثة بس. الشات بوت بيرد ويقترح بدايل، وأي اختيار بيستنى موافقتك قبل أي تعديل على الأوردر.', cb_pcs: 'قطعة', cb_short: 'ناقص',
+    cs: 'خدمة العملاء', cs_missing: 'القطع الناقصة', cs_chats: 'المحادثات', cs_feedback: 'الفيدباك والتوصيل', cs_analytics: 'التحليلات', cs_soon: 'قريبًا',
+    ch_all: 'الكل', ch_solved: 'اتحلّت بنفسه', ch_handed: 'اتحوّلت لموظف', ch_wait: 'مستنية موافقتك', ch_noreply: 'العميل ما ردّش', ch_open: 'مفتوحة', ch_empty: 'مفيش محادثات بالفلتر ده',
+    ch_view: 'افتح المحادثة', ch_hide: 'اقفل المحادثة', ch_reason: 'سبب التحويل', ch_agreed: 'اتفقوا على', ch_turns: 'رسائل العميل', ch_by: 'بدأها', ch_customer: 'العميل', ch_bot: 'البوت',
+    r_angry: 'العميل زعلان', r_discount: 'طلب خصم', r_policy_unknown: 'سؤال خارج السياسات', r_order_problem: 'مشكلة في الأوردر', r_payment: 'دفع أو استرداد', r_custom_request: 'طلب خاص', r_other: 'سبب تاني', r_all: 'كل الأسباب' });
+  add('en', { chatbot: 'Customer service', cb_empty: 'No orders with missing items right now', cb_missing: 'Missing item', cb_other: 'Other items', cb_cust: 'Customer', cb_cust_load: 'Show customer details',
     cb_start: 'Start chat', cb_start_sel: 'Start chat for selected', cb_resend: 'Start again', cb_open: 'Open chat', cb_confirm: 'The bot will start a chat with the customer about this order. Continue?', cb_confirm_n: 'The bot will start chats with the selected customers. Continue?',
     cb_select: 'Select', cb_max: 'Up to 10 at a time', cb_done: 'Done', cb_province: 'Governorate', cb_phone: 'WhatsApp', cb_none_sel: 'Select at least one order',
-    cb_note: 'The button only starts the chat. The bot replies and suggests alternatives; any choice waits for your approval before the order changes.', cb_pcs: 'pcs', cb_short: 'short' });
+    cb_note: 'The button only starts the chat. The bot replies and suggests alternatives; any choice waits for your approval before the order changes.', cb_pcs: 'pcs', cb_short: 'short',
+    cs: 'Customer service', cs_missing: 'Missing items', cs_chats: 'Chats', cs_feedback: 'Feedback & delivery', cs_analytics: 'Analytics', cs_soon: 'soon',
+    ch_all: 'All', ch_solved: 'Solved by bot', ch_handed: 'Handed to staff', ch_wait: 'Awaiting your approval', ch_noreply: 'No reply', ch_open: 'Open', ch_empty: 'No chats for this filter',
+    ch_view: 'Open chat', ch_hide: 'Close chat', ch_reason: 'Handoff reason', ch_agreed: 'Agreed', ch_turns: 'Customer messages', ch_by: 'Started by', ch_customer: 'Customer', ch_bot: 'Bot',
+    r_angry: 'Customer upset', r_discount: 'Discount request', r_policy_unknown: 'Question outside policies', r_order_problem: 'Order problem', r_payment: 'Payment or refund', r_custom_request: 'Special request', r_other: 'Other', r_all: 'All reasons' });
 
-  Routes.chatbot = { icon: 'list', label: 'chatbot', perm: 'chatbot', view(main) {
+  const dt = ms => ms ? new Date(ms).toLocaleString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo', dateStyle: 'short', timeStyle: 'short' }) : '';
+
+  function missingTab(main) {
     const list = h('div'), bulk = h('button', { class: 'btn primary', type: 'button' }, t('cb_start_sel')), picked = new Set();
-    main.append(pageHead(t('chatbot')), h('p', { class: 'muted small' }, t('cb_note')), h('div', { class: 'row' }, bulk, h('span', { class: 'muted small' }, t('cb_max'))), list);
+    main.append(h('p', { class: 'muted small' }, t('cb_note')), h('div', { class: 'row' }, bulk, h('span', { class: 'muted small' }, t('cb_max'))), list);
 
     const line = l => h('div', { class: 'li-main' }, h('b', null, l.title), ' ', h('span', { class: 'muted ltr' }, l.variant || ''), ' × ', String(l.qty));
     async function startOne(num, btn, force) {
@@ -57,5 +67,59 @@
       toast(t('cb_done'), 'ok'); load();
     };
     load();
+  }
+
+  // ---- المحادثات: كل أوردر البوت كلّم فيه العميل، بالحالة والسبب والاتفاق، وفتح المحادثة كاملة ----
+  const SOLVED = c => c.status === 'closed' || (c.status === 'chose' && !c.reason);
+  const FILTERS = [['all', 'ch_all', () => true], ['solved', 'ch_solved', c => SOLVED(c) && c.status !== 'handoff'], ['wait', 'ch_wait', c => c.status === 'chose'], ['handed', 'ch_handed', c => c.status === 'handoff'], ['noreply', 'ch_noreply', c => c.status === 'started'], ['open', 'ch_open', c => c.status === 'replied']];
+  function chatsTab(main) {
+    let all = [], f = 'all', reason = '';
+    const chips = h('div', { class: 'seg tabs' }), reasonSel = h('select', { 'aria-label': t('ch_reason') }, h('option', { value: '' }, t('r_all')),
+      ...['angry', 'discount', 'policy_unknown', 'order_problem', 'payment', 'custom_request', 'other'].map(r => h('option', { value: r }, t('r_' + r))));
+    reasonSel.hidden = true; reasonSel.onchange = () => { reason = reasonSel.value; draw(); };
+    const list = h('div'); main.append(chips, reasonSel, list);
+    const fn = () => (FILTERS.find(x => x[0] === f) || FILTERS[0])[2];
+
+    function bubble(m) {
+      return h('div', { class: 'card pad', style: 'margin:6px 0;' + (m.role === 'user' ? 'border-inline-start:4px solid var(--brand,#e0b400)' : '') },
+        h('div', { class: 'muted small' }, m.role === 'user' ? t('ch_customer') : t('ch_bot')), h('div', { style: 'white-space:pre-wrap' }, m.text),
+        ...(m.images || []).map(i => h('img', { src: i.src, alt: i.caption || '', loading: 'lazy', style: 'max-width:96px;border-radius:8px;margin:4px 4px 0 0' })));
+    }
+    function row(c) {
+      const body = h('div'), tg = h('button', { class: 'btn small', type: 'button' }, t('ch_view')); let openIt = false;
+      tg.onclick = async () => {
+        openIt = !openIt; tg.textContent = openIt ? t('ch_hide') : t('ch_view'); if (!openIt) return body.replaceChildren();
+        body.replaceChildren(spinner());
+        try { const d = await api('chatbotChat', { num: c.num }); body.replaceChildren(...d.messages.map(bubble)); } catch (e) { body.replaceChildren(errorBox(e)); }
+      };
+      const items = (c.items || []).map(i => [i.title, i.color, i.size].filter(Boolean).join(' ') + (i.price ? ' — ' + i.price : '')).join('، ');
+      return h('div', { class: 'card pad' },
+        h('div', { class: 'li-main' }, h('b', { class: 'ltr' }, '#' + c.num), ' ', badge(c.statusText, c.status === 'handoff' ? 'bad' : (c.status === 'closed' || c.status === 'chose' ? 'ok' : 'warn')), ' ', c.mode === 'demo' ? badge('تجريبي', 'brand') : null),
+        h('div', { class: 'muted small' }, t('ch_by') + ': ' + (c.by || '—') + ' · ' + dt(c.at) + ' · ' + t('ch_turns') + ': ' + c.turns),
+        c.reason ? h('div', null, badge(t('ch_reason') + ': ' + t('r_' + c.reason), 'bad')) : null,
+        c.summary ? h('div', { class: 'small' }, c.summary) : null,
+        items ? h('div', { class: 'small' }, t('ch_agreed') + ': ' + items) : null,
+        h('div', { class: 'row' }, tg), body);
+    }
+    function draw() {
+      chips.replaceChildren(...FILTERS.map(x => h('a', { class: f === x[0] ? 'on' : '', href: 'javascript:void(0)', onclick: () => { f = x[0]; reason = ''; reasonSel.value = ''; draw(); } }, t(x[1]) + ' (' + all.filter(x[2]).length + ')')));
+      reasonSel.hidden = f !== 'handed';
+      const rows = all.filter(fn()).filter(c => !reason || c.reason === reason);
+      list.replaceChildren(...(rows.length ? rows.map(row) : [h('p', { class: 'muted pad' }, t('ch_empty'))]));
+    }
+    (async function load() {
+      list.replaceChildren(spinner());
+      try { all = (await api('chatbotChats')).chats; draw(); } catch (e) { list.replaceChildren(errorBox(e, load)); }
+    })();
+  }
+
+  // ---- التاب الأم: خدمة العملاء ----
+  const TABS = [['', 'cs_missing', missingTab], ['chats', 'cs_chats', chatsTab], ['feedback', 'cs_feedback', null], ['analytics', 'cs_analytics', null]];
+  Routes.chatbot = { icon: 'list', label: 'chatbot', perm: 'chatbot', view(main, tab) {
+    const cur = TABS.find(x => x[0] === (tab || '') && x[2]) || TABS[0], box = h('div');
+    main.append(pageHead(t('cs')), h('div', { class: 'seg tabs' }, TABS.map(x => x[2]
+      ? h('a', { class: x === cur ? 'on' : '', href: '#/chatbot' + (x[0] ? '/' + x[0] : '') }, t(x[1]))
+      : h('a', { class: 'muted', 'aria-disabled': 'true', title: t('cs_soon') }, t(x[1]) + ' · ' + t('cs_soon')))), box);
+    cur[2](box);
   } };
 })();
