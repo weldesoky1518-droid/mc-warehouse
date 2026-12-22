@@ -159,3 +159,45 @@ html[dir=ltr] a.stat::after{transform:rotate(-135deg)}
 
 @media (max-width:899px){.main{padding:14px 14px calc(var(--nav-h) + 24px)}.page-h .ph-ic{flex-basis:38px;width:38px;height:38px}.fbar{padding:12px}.todo a{grid-template-columns:34px 48px 1fr auto}}
 @media (max-width:520px){.strip{grid-template-columns:1fr}.strip>*{border-inline-start:0;border-top:1px solid var(--line)}.strip>*:first-child{border-top:0}}
+
+/* ===== v12.1: تقليل الألوان والزخرفة =====
+   لون واحد لكل منطقة (للأزرار والعنصر النشط فقط) + رمادي محايد. الأخضر/الأصفر/الأحمر للحالة بس. */
+:root{--r:8px;--c1:#5B6B80;--c1s:transparent;--c2:#5B6B80;--c2s:transparent;--c3:#5B6B80;--c3s:transparent;--side-a:#14253B;--side-b:#14253B;--ac:#1F5FBF;--ac-soft:#EEF3FA}
+.area-cs{--side-a:#143B30;--side-b:#143B30;--ac:#127A58;--ac-soft:#EAF4EF;--c1:#5B6B80;--c1s:transparent}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--c1:#93A3BA;--c2:#93A3BA;--c3:#93A3BA;--c1s:transparent;--c2s:transparent;--c3s:transparent}:root:not([data-theme=light]) .area-cs{--c1:#93A3BA;--c1s:transparent}}
+:root[data-theme=dark]{--c1:#93A3BA;--c2:#93A3BA;--c3:#93A3BA;--c1s:transparent;--c2s:transparent;--c3s:transparent}:root[data-theme=dark] .area-cs{--c1:#93A3BA;--c1s:transparent}
+.card,.stat,.todo,.strip,.panel,.fbar,.cs-tabs,.seg.tabs,.list.card{border-radius:8px}
+/* سايدبار: لون مصمت، أيقونات من غير مربعات بيضا */
+.side{background:var(--side-a)!important}
+.sb-brand{background:transparent;padding:6px 8px 14px;border-bottom:1px solid rgba(255,255,255,.12);border-radius:0}
+.side .area-sw{background:transparent;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:3px}.side .area-sw a{border-radius:6px}
+.sb-search input{background:transparent;border-radius:8px}
+.side a.sb-i{border-radius:8px;padding:9px 10px;gap:12px}
+.side .sb-ic{background:transparent;color:rgba(255,255,255,.75);width:22px;height:22px;flex-basis:22px;border-radius:0}
+.side a.sb-i.on{background:rgba(255,255,255,.14)}.side a.sb-i.on .sb-ic{color:#fff}
+.sb-user{background:transparent;border-top:1px solid rgba(255,255,255,.12);border-radius:0;padding:12px 4px 0}
+.sb-av{background:rgba(255,255,255,.16);color:#fff}
+/* رأس الصفحة والفلتر: من غير مربعات أيقونات ملونة */
+.ph-ic,.fbar-i{background:transparent;color:var(--muted);width:auto;height:auto;flex-basis:auto}
+.area-chip{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:6px}
+/* كروت الأرقام: أيقونة رمادية صغيرة، الرقم هو البطل */
+.stat{padding:16px 18px}
+.stat .st-ic,.stat.ok .st-ic,.stat.warn .st-ic,.stat.bad .st-ic{background:transparent;color:var(--muted);width:20px;height:20px}
+.stat{grid-template-columns:20px 1fr}
+.stat.bad .stat-v{color:var(--bad)}.stat.warn .stat-v{color:var(--warn)}
+.stat.ok .stat-s,.stat.warn .stat-s,.stat.bad .stat-s{color:var(--muted)}
+.todo a .st-ic,.todo a.ok .st-ic,.todo a.warn .st-ic,.todo a.bad .st-ic,.strip .st-ic{background:transparent;color:var(--muted)}
+/* فلاتر وتابات: زراير مستطيلة بدل الكبسولات، والتاب النشط بخط سفلي */
+.pill,.chip-b,.seg,.seg>*{border-radius:6px}
+.pill.on,.chip-b.on{background:var(--ac-soft);border-color:var(--ac);color:var(--ac)}
+.seg>button.on,.seg>.on{background:var(--ac-soft);color:var(--ac)}
+.cs-tabs,.seg.tabs{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:0;gap:4px}
+.cs-tab,.seg.tabs>a{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;min-height:44px;padding:0 14px;color:var(--muted)}
+.cs-tab:hover,.seg.tabs>a:hover{background:transparent;color:var(--ink)}
+.cs-tab .sb-ic{background:transparent;width:18px;height:18px;color:inherit}
+.cs-tab.on,.seg.tabs>a.on{background:transparent;border-bottom-color:var(--ac);color:var(--ac)}.cs-tab.on .sb-ic{background:transparent;color:var(--ac)}
+.btn,.inp{border-radius:8px}.badge{border-radius:6px}
+.nav-i.on .ni-ic{background:transparent}
+.staff-av{background:var(--surface2);color:var(--muted)}
+.sheet-grid .sb-ic{background:transparent;color:var(--muted)}
+.stat.warn .stat-v{color:var(--ink)}
