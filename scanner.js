@@ -3,7 +3,7 @@ const ZXING_URL = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.
 let _zx;
 function loadZXing() {
   if (window.ZXing) return Promise.resolve();
-  return _zx || (_zx = new Promise((res, rej) => { const s = document.createElement('script'); s.src = ZXING_URL; s.onload = res; s.onerror = () => rej(new Error('zxing')); document.head.append(s); }));
+  return _zx || (_zx = new Promise((res, rej) => { const s = document.createElement('script'); s.src = ZXING_URL; s.integrity = 'sha384-BzBxP10ZE72aitqj5UMmUsbKFliP/DZqA8Wq+BNNhlIJDGoEd1tpkMYXOg9+n6sB'; s.crossOrigin = 'anonymous'; s.onload = res; s.onerror = () => rej(new Error('zxing')); document.head.append(s); }));
 }
 class CameraScanner {
   constructor(video, onCode) { this.video = video; this.onCode = onCode; this.stream = null; this.stopped = true; this.last = ''; this.lastAt = 0; }

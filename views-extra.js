@@ -167,7 +167,7 @@ Routes.lookupall = { icon: 'search', label: 'lookup', perm: 'lookup', nav: false
 const IMP_KINDS = [['onhand', 'imp_onhand', 'imp_onhand_d'], ['receiving', 'imp_receiving', 'imp_receiving_d'], ['courier', 'imp_courier', 'imp_courier_d'], ['sales', 'imp_sales', 'imp_sales_d']];
 function loadXlsx() {
   if (window.XLSX) return Promise.resolve();
-  return new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; s.onload = () => window.XLSX ? ok() : no(new Error(t('imp_lib_err'))); s.onerror = () => no(new Error(t('imp_lib_err'))); document.head.append(s); });
+  return new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; s.integrity = 'sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw'; s.crossOrigin = 'anonymous'; s.onload = () => window.XLSX ? ok() : no(new Error(t('imp_lib_err'))); s.onerror = () => no(new Error(t('imp_lib_err'))); document.head.append(s); });
 }
 const pad2 = n => String(n).padStart(2, '0');
 const dStr = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());

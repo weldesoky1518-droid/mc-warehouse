@@ -201,3 +201,21 @@ html[dir=ltr] a.stat::after{transform:rotate(-135deg)}
 .staff-av{background:var(--surface2);color:var(--muted)}
 .sheet-grid .sb-ic{background:transparent;color:var(--muted)}
 .stat.warn .stat-v{color:var(--ink)}
+
+/* ===== v12.2: مبادئ أنظمة الشركات الكبرى (Carbon / Fluent / Fiori): شبكة 8px، تباين >= 4.5:1، حالات واضحة، حد رفيع بدل الظل ===== */
+:root{--muted:#586579}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--muted:#9FB0C6}}
+:root[data-theme=dark]{--muted:#9FB0C6}
+body{font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.page-h h2,.ph-t h2{font-size:1.25rem;letter-spacing:0}
+.stat .stat-l{font-size:.84rem}
+.stat .stat-v{font-size:1.65rem;font-weight:700}
+table{border-collapse:collapse;width:100%}
+th{background:var(--surface2);color:var(--muted);font-weight:600;font-size:.82rem;text-align:start;padding:10px 12px;border-bottom:1px solid var(--line);position:sticky;top:0}
+td{padding:10px 12px;border-bottom:1px solid var(--line)}
+tbody tr:hover{background:var(--surface2)}
+.btn:not(.primary){background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.btn:not(.primary):hover{background:var(--surface2)}
+.inp:focus,.scan-input:focus{border-color:var(--ac);outline:2px solid var(--ac-soft)}
+.card,.stat,.fbar,.panel{box-shadow:none}
+@media print{.side,.nav,.top,.fbar{display:none!important}.main{margin:0!important;width:auto!important}}
