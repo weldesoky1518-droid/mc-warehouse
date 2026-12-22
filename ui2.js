@@ -1,6 +1,6 @@
-/* ===== v12: هوية جديدة =====
-   منطقتين بألوان مختلفة: المخزن (حبر كحلي + شريط أصفر) وخدمة العملاء (تركواز غامق + مرجاني).
-   كل شاشة وكل تاب له لون وأيقونة. الملف ده بيغلّف الشل القديم من غير ما يلمس منطق الشاشات. */
+/* ===== v12: لوحة تحكم هادية =====
+   منطقتين: المخزن (أزرق كحلي) وخدمة العملاء (أخضر). سايدبار بقايمة وبحث، شريط فلاتر، كروت أرقام، وتابات شرايح.
+   الملف ده بيغلّف الشل القديم من غير ما يلمس منطق الشاشات. */
 (function () {
   const add = (L, o) => { for (const k in o) I18N[L][k] = o[k]; };
   Object.assign(ICONS, {
@@ -14,11 +14,11 @@
   add('ar', { area_wh: 'المخزن', area_cs: 'خدمة العملاء', area_sw: 'المنطقة', grp_cs: 'الأقسام', logout_n: 'خروج',
     cs_missing_s: 'أوردرات فيها قطعة خلصت: ابدأ المحادثة مع العميل وتابع الرد', cs_requests_s: 'اختيارات العملاء اللي بتستنى موافقتك قبل تعديل الأوردر',
     cs_chats_s: 'كل المحادثات: مين رد، مين اختار، ومين محتاج موظف', cs_feedback_s: 'رأي العميل في التوصيل والمنتج والخدمة بعد الاستلام', cs_analytics_s: 'أرقام الأداء، أسباب التحويل، وأكتر شكاوى',
-    nv_cs: 'العملاء', nv_wh: 'المخزن', nv_missing: 'الناقصة', nv_requests: 'الطلبات', nv_chats: 'المحادثات', nv_feedback: 'الفيدباك', nv_analytics: 'التحليلات', hello_n: 'أهلاً', pending_n: 'بانتظار قرارك', refresh_n: 'تحديث' });
+    nv_cs: 'العملاء', nv_wh: 'المخزن', nv_missing: 'الناقصة', nv_requests: 'الطلبات', nv_chats: 'المحادثات', nv_feedback: 'الفيدباك', nv_analytics: 'التحليلات', hello_n: 'أهلاً', pending_n: 'بانتظار قرارك', refresh_n: 'تحديث', hm_grp_tasks: 'محتاج تدخل دلوقتي', hm_grp_stock: 'المخزون', hm_grp_today: 'حركة النهارده وتنبيهات', search_n: 'بحث في القوائم', fb_period: 'الفترة', fb_period_s: 'الأرقام فوق لحظية، والفترة بتخص كفاءة الموظفين', staff_t: 'كفاءة الموظفين', staff_pcs: 'قطعة', staff_ord: 'أوردر' });
   add('en', { area_wh: 'Warehouse', area_cs: 'Customer service', area_sw: 'Area', grp_cs: 'Sections', logout_n: 'Sign out',
     cs_missing_s: 'Orders with a missing item: start the chat and follow the reply', cs_requests_s: 'Customer choices waiting for your approval before the order changes',
     cs_chats_s: 'Every chat: who replied, who chose, who needs a person', cs_feedback_s: 'What customers say about delivery, product and service after receiving', cs_analytics_s: 'Performance, handoff reasons and top complaints',
-    nv_cs: 'Service', nv_wh: 'Warehouse', nv_missing: 'Missing', nv_requests: 'Requests', nv_chats: 'Chats', nv_feedback: 'Feedback', nv_analytics: 'Analytics', hello_n: 'Hello', pending_n: 'waiting for you', refresh_n: 'Refresh' });
+    nv_cs: 'Service', nv_wh: 'Warehouse', nv_missing: 'Missing', nv_requests: 'Requests', nv_chats: 'Chats', nv_feedback: 'Feedback', nv_analytics: 'Analytics', hello_n: 'Hello', pending_n: 'waiting for you', refresh_n: 'Refresh', hm_grp_tasks: 'Needs attention', hm_grp_stock: 'Stock', hm_grp_today: 'Today and alerts', search_n: 'Search menu', fb_period: 'Period', fb_period_s: 'Figures above are live; the period applies to staff productivity', staff_t: 'Staff productivity', staff_pcs: 'pcs', staff_ord: 'orders' });
 
   /* ---- الألوان: c للتعبئة (بخط أبيض)، l للأيقونة على خلفية غامقة ---- */
   const mix = (hex, to, a) => { const n = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)); const [r, g, b] = n(hex), [R, G, B] = n(to); return '#' + [r + (R - r) * a, g + (G - g) * a, b + (B - b) * a].map(v => Math.round(v).toString(16).padStart(2, '0')).join(''); };
@@ -76,9 +76,13 @@
     if (area === 'cs') items = [h('h6', null, t('grp_cs')), ...CS_TABS.map(x => dest('#/chatbot' + (x.k ? '/' + x.k : ''), x, x.icon, t(x.label), x === csTabNow, x.k === 'requests' ? 'requests' : null))];
     else items = [wlink('home'), ...NAV_GROUPS.map(g => { const ks = g[1].filter(allowed); return ks.length ? [h('h6', null, t(g[0])), ks.filter(k => k !== 'chatbot').map(wlink)] : null; }),
       App.lookerUrl && can('dashboard') ? h('a', { href: App.lookerUrl, target: '_blank', rel: 'noopener', class: 'sb-i' }, h('span', { class: 'sb-ic' }, icon('chart', 20)), h('span', { class: 'sb-t' }, t('dashboard'))) : null];
+    const searchBox = () => { const inp = h('input', { type: 'search', placeholder: t('search_n'), 'aria-label': t('search_n'), autocomplete: 'off' });
+      inp.addEventListener('input', () => { const q = inp.value.trim().toLowerCase(), nav = inp.closest('.side').querySelector('.sb-nav');
+        nav.querySelectorAll('.sb-i').forEach(a => { a.hidden = !!q && a.textContent.toLowerCase().indexOf(q) < 0; }); nav.querySelectorAll('h6').forEach(x => { x.hidden = !!q; }); });
+      return h('div', { class: 'sb-search' }, inp, icon('search', 18)); };
     const side = h('aside', { class: 'side', 'aria-label': 'sections' },
       h('div', { class: 'sb-brand' }, h('span', { class: 'logo-r' }, raffLogo(38, false)), h('div', null, h('b', null, t('app')), h('small', null, t(area === 'cs' ? 'area_cs' : 'area_wh')))),
-      areaSwitch(), h('nav', { class: 'sb-nav' }, items),
+      areaSwitch(), searchBox(), h('nav', { class: 'sb-nav' }, items),
       h('div', { class: 'sb-user' }, h('span', { class: 'sb-av', 'aria-hidden': 'true' }, initial(App.user.name)), h('div', { class: 'sb-u' }, h('b', null, App.user.name), h('small', null, App.user.role || '')),
         h('a', { class: 'sb-out', href: '#/settings', 'aria-label': t('settings'), title: t('settings') }, icon('cog', 18)),
         h('button', { class: 'sb-out', type: 'button', 'aria-label': t('logout'), title: t('logout'), onclick: () => signOut() }, icon('logout', 18))));
@@ -116,10 +120,33 @@
       h('div', { class: 'ph-t' }, h('h2', null, title), m.sub ? h('small', { class: 'muted' }, m.sub) : null), h('div', { class: 'page-h-r' }, right));
   };
   const TONE_IC = { ok: 'check', warn: 'alert', bad: 'alert', brand: 'box' };
-  stat = function (label, value, sub, tone, href) {
-    return h(href ? 'a' : 'div', { class: 'stat ' + (tone || ''), href: href || null }, h('span', { class: 'st-ic', 'aria-hidden': 'true' }, icon(TONE_IC[tone] || 'list', 18)),
+  stat = function (label, value, sub, tone, href, ic) {
+    return h(href ? 'a' : 'div', { class: 'stat ' + (tone || ''), href: href || null }, h('span', { class: 'st-ic', 'aria-hidden': 'true' }, icon(ic && ICONS[ic] ? ic : (TONE_IC[tone] || 'list'), 18)),
       h('div', { class: 'stat-l' }, label), h('div', { class: 'stat-v' }, value), sub ? h('div', { class: 'stat-s' }, sub) : null);
   };
+
+  /* ---- الرئيسية: شريط الفلاتر + لوحة كفاءة الموظفين (من بيانات performance الحقيقية) ---- */
+  function homeExtras(main) {
+    const greet = main.querySelector('.greet'); if (greet) { const m0 = meta('home'); greet.replaceWith(h('div', { class: 'page-h' }, tint(h('span', { class: 'ph-ic', 'aria-hidden': 'true' }, icon('home', 22)), m0.c), h('div', { class: 'ph-t' }, h('h2', null, greet.textContent.trim())))); }
+    const head = main.querySelector('.page-h'), box = [...main.children].find(x => x.tagName === 'DIV' && !x.classList.contains('page-h') && !x.classList.contains('row')); if (!box || !head) return;
+    let days = Number(store.get('perf:days', 7)) || 7; if ([1, 7, 30].indexOf(days) < 0) days = 7;
+    const chips = h('div', { class: 'fbar-c', role: 'group' }), body = h('div', { class: 'staff' });
+    const bar = h('div', { class: 'fbar' }, h('span', { class: 'fbar-i', 'aria-hidden': 'true' }, icon('clock', 20)), h('div', { class: 'fbar-t' }, h('b', null, t('fb_period') + ': ' + today()), h('small', null, t('fb_period_s'))), chips);
+    head.after(bar); const rb = main.querySelector(':scope > .row .btn'); if (rb) { bar.append(rb); }
+    const panel = can('performance') ? h('div', { class: 'panel' }, h('div', { class: 'panel-h' }, h('b', null, t('staff_t'))), body) : null; if (panel) main.append(panel);
+    const paint = () => chips.replaceChildren(...[[1, t('today')], [7, t('d7')], [30, t('d30')]].map(x => h('button', { type: 'button', class: 'pill' + (days === x[0] ? ' on' : ''), 'aria-pressed': String(days === x[0]), onclick: () => { days = x[0]; store.set('perf:days', days); paint(); load(); } }, days === x[0] ? icon('check', 16) : null, x[1])));
+    async function load() {
+      if (!panel) return; body.replaceChildren(h('div', { class: 'muted small' }, t('loading')));
+      try {
+        const d = await api('performance', { days }); if (!document.body.contains(body)) return;
+        const us = (d.users || []).slice().sort((a, b) => b.pieces - a.pieces).slice(0, 6), mx = Math.max.apply(null, us.map(u => u.pieces).concat([1]));
+        body.replaceChildren(...(d.hasData && us.length ? us.map(u => h('div', { class: 'staff-r' }, h('span', { class: 'staff-av', 'aria-hidden': 'true' }, initial(u.user)),
+          h('div', null, h('div', { class: 'staff-n' }, u.user, h('small', null, fmt(u.orders) + ' ' + t('staff_ord') + (u.piecesPerHour ? ' · ' + u.piecesPerHour + '/h' : ''))), h('div', { class: 'staff-t' }, h('i', { style: { width: Math.max(3, u.pieces / mx * 100) + '%' } }))),
+          h('span', { class: 'staff-v' }, fmt(u.pieces) + ' ' + t('staff_pcs')))) : [h('div', { class: 'muted small' }, t('perf_nodata'))]));
+      } catch (e) { body.replaceChildren(h('div', { class: 'muted small' }, e.message)); }
+    }
+    paint(); load();
+  }
 
   /* ---- تزيين ما بعد الرسم: تابات خدمة العملاء، صفوف الرئيسية، الشريط ---- */
   const HREF_IC = { '#/picking': 'list', '#/picking/held': 'pause', '#/returns/putaway': 'inbox', '#/exceptions': 'alert', '#/compare': 'scale', '#/courier': 'truck' };
@@ -135,6 +162,7 @@
         }
         const h2 = main.querySelector('.page-h h2'); if (h2 && h2.textContent !== t(x.label)) h2.textContent = t(x.label);
       }
+      if (main.dataset.route === 'home' && !main.querySelector('.fbar') && (main.querySelector('.greet') || main.querySelector('.page-h'))) homeExtras(main);
       main.querySelectorAll('.todo a:not([data-ic])').forEach(a => { a.dataset.ic = '1'; const k = (a.getAttribute('href') || ''); a.prepend(h('span', { class: 'st-ic', 'aria-hidden': 'true' }, icon(HREF_IC[k] || 'box', 18))); });
       const st = main.querySelector('.strip:not([data-ic])');
       if (st) { st.dataset.ic = '1'; [...st.children].forEach((c, i) => c.prepend(h('span', { class: 'st-ic', 'aria-hidden': 'true' }, icon(['box', 'tag', 'scale'][i] || 'box', 18)))); }

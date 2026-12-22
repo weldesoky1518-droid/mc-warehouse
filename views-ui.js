@@ -55,13 +55,19 @@ Routes.home.view = function (main) {
   function draw(m, money) {
     box.replaceChildren();
     if (money && (money.total || money.returns.notReceivedCount || money.shortage.orders)) box.append(receipt(money, true));
-    const rows = [todo(m.readyOrders, t('todo_ready'), '#/picking', 'ok', 'picking'), todo(m.shortOrders, t('todo_short'), '#/picking', 'bad', 'picking'), todo(m.held, t('todo_held'), '#/picking/held', 'warn', 'picking'),
-      todo(m.putawayPieces, t('todo_putaway'), '#/returns/putaway', 'warn', 'putaway'), todo(m.openExc, t('todo_exc'), '#/exceptions', 'warn', 'exceptions')].filter(Boolean);
-    if (rows.length) box.append(h('nav', { class: 'todo' }, rows));
-    box.append(h('div', { class: 'strip' }, h('a', { href: can('compare') ? '#/compare' : null }, h('b', null, fmt(m.erp)), h('small', null, t('stock_now')), m.erpItems != null ? h('small', null, fmt(m.erpItems) + ' ' + t('items_n')) : null), h('div', null, h('b', null, fmt(m.shopifyAll)), h('small', null, t('shopify')), m.shopifyInStock != null ? h('small', null, fmt(m.shopifyInStock) + ' ' + t('items_n')) : null), h('div', null, h('b', null, fmt(m.gapES)), h('small', null, t('gap_n')))));
-    box.append(h('details', { class: 'more' }, h('summary', null, t('more_details')), h('div', { class: 'more-b' }, h('div', { class: 'grid stats' },
-      stat(t('hm_reorder'), fmt(m.reorderCount), null, m.reorderCount ? 'warn' : '', can('compare') ? '#/compare/reorder' : null), stat(t('no_loc'), fmt(m.noLoc), t('hm_items'), m.noLoc ? 'warn' : 'ok'),
-      stat(t('alerts'), fmt(m.alerts), t('hm_items'), m.alerts ? 'bad' : 'ok'), stat(t('received'), fmt(m.recvToday)), stat(t('sold'), fmt(m.soldToday)), stat(t('returned'), fmt(m.retToday))))));
+    const go = (perm, href) => can(perm) ? href : null, z = (n, bad) => n ? bad : 'ok', sec = k => h('h4', { class: 'sec-h' }, t(k));
+    box.append(sec('hm_grp_tasks'), h('div', { class: 'grid stats' },
+      stat(t('todo_ready'), fmt(m.readyOrders), null, 'ok', go('picking', '#/picking'), 'list'), stat(t('todo_short'), fmt(m.shortOrders), null, z(m.shortOrders, 'bad'), go('picking', '#/picking'), 'alert'),
+      stat(t('todo_held'), fmt(m.held), null, z(m.held, 'warn'), go('picking', '#/picking/held'), 'pause'), stat(t('todo_putaway'), fmt(m.putawayPieces), null, z(m.putawayPieces, 'warn'), go('putaway', '#/returns/putaway'), 'inbox'),
+      stat(t('todo_exc'), fmt(m.openExc), null, z(m.openExc, 'warn'), go('exceptions', '#/exceptions'), 'alert')));
+    box.append(sec('hm_grp_stock'), h('div', { class: 'grid stats' },
+      stat(t('stock_now'), fmt(m.erp), m.erpItems != null ? fmt(m.erpItems) + ' ' + t('items_n') : null, '', go('compare', '#/compare'), 'box'),
+      stat(t('shopify'), fmt(m.shopifyAll), m.shopifyInStock != null ? fmt(m.shopifyInStock) + ' ' + t('items_n') : null, '', go('compare', '#/compare'), 'tag'),
+      stat(t('gap_n'), fmt(m.gapES), null, z(m.gapES, 'warn'), go('compare', '#/compare'), 'scale')));
+    box.append(sec('hm_grp_today'), h('div', { class: 'grid stats' },
+      stat(t('received'), fmt(m.recvToday), null, '', null, 'inbox'), stat(t('sold'), fmt(m.soldToday), null, '', null, 'tag'), stat(t('returned'), fmt(m.retToday), null, '', null, 'returns'),
+      stat(t('hm_reorder'), fmt(m.reorderCount), null, z(m.reorderCount, 'warn'), go('compare', '#/compare/reorder'), 'list'), stat(t('no_loc'), fmt(m.noLoc), t('hm_items'), z(m.noLoc, 'warn'), null, 'pin'),
+      stat(t('alerts'), fmt(m.alerts), t('hm_items'), z(m.alerts, 'bad'), null, 'alert')));
     box.append(h('div', { class: 'foot-note' }, t('updated') + ': ' + m.updated));
   }
   load();
