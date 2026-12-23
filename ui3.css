@@ -1,3 +1,11 @@
+@font-face{font-family:'Loam Sans';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/urbanist-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'Loam Arabic';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/plex-ar-400.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0898-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:'Loam Sans';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/urbanist-500.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'Loam Arabic';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/plex-ar-500.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0898-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:'Loam Sans';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/urbanist-600.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'Loam Arabic';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/plex-ar-600.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0898-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:'Loam Sans';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/urbanist-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'Loam Arabic';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/plex-ar-700.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0898-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
 /* ===== v13: لغة "Loam" (من قالب SaaS Admin) على Raff =====
    صفحة داكنة خضراء (soil) + كروت moss + سطح ورق فاتح للعنصر المميز + أخضر ليموني للأكشن.
    المخزن: ليموني — خدمة العملاء: ليلكي. حواف 20px، كبسولات، من غير تدرّجات أو ظلال. */
@@ -7,7 +15,7 @@ html:root:root:root{--soil:#1E2A27;--moss:#2C382F;--paper:#EEEBE4;--sand:#E8E1D0
 --ok:var(--chartreuse);--ok-bg:rgba(212,224,125,.14);--warn:#E8A06A;--warn-bg:rgba(221,115,57,.18);--bad:#F0906A;--bad-bg:rgba(221,115,57,.22);
 --c1:var(--bone);--c1s:transparent;--c2:var(--bone);--c2s:transparent;--c3:var(--bone);--c3s:transparent;--side-w:288px}
 html:root:root:root .area-cs{--ac:var(--lilac);--ac-soft:rgba(224,192,217,.16);--ac-ink:var(--soil);--brand:var(--lilac);--tape:var(--lilac)}
-html:root:root:root body{background:var(--soil);color:var(--bone);font-family:'Urbanist','IBM Plex Sans Arabic',system-ui,sans-serif}
+html:root:root:root body{background:var(--soil);color:var(--bone);font-family:'Loam Sans','Loam Arabic','IBM Plex Sans Arabic',system-ui,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
 .shell{background:var(--soil)}
 h2{font-weight:500}
 
@@ -122,3 +130,44 @@ tbody tr:hover{background:rgba(224,224,214,.05)}
 .sb-brand .logo-r svg rect:first-child{fill:var(--ac)}
 .sb-brand .logo-r svg rect:not(:first-child){fill:var(--soil)}
 @media (min-width:900px){.side a.sb-i{padding:8px 14px}.side h6{margin-top:14px}}
+
+/* ===== جودة وحدّة: تباين أعلى، مقاسات أكبر، لمسات لون وحركة خفيفة ===== */
+html:root:root:root{--muted:rgba(224,224,214,.84)}
+.stat{padding:26px 28px;display:grid;grid-template-columns:40px 1fr;column-gap:12px}
+.stat .stat-l{color:var(--bone);opacity:1;font-size:.95rem;font-weight:600;letter-spacing:.01em}
+.stat .st-ic,.stat.ok .st-ic,.stat.warn .st-ic,.stat.bad .st-ic{opacity:1;width:40px;height:40px;border-radius:9999px;border:1px solid rgba(224,224,214,.3);color:var(--chartreuse);background:transparent}
+.area-cs .stat .st-ic{color:var(--lilac)}
+.stat.bad .st-ic{color:var(--terracotta);border-color:rgba(221,115,57,.6)}
+.stat .stat-v{font-size:3.1rem;font-weight:500;letter-spacing:-.02em;line-height:1.05;margin-top:18px;font-variant-numeric:lining-nums tabular-nums}
+.stat .stat-s{font-size:.85rem;color:var(--muted);font-weight:500}
+.stat.ok .stat-s{color:var(--chartreuse)}
+a.stat::after{inset-inline-end:20px;top:30px;width:8px;height:8px;opacity:.9}
+.grid.stats{gap:20px}
+.card{padding:30px}
+.sec-h{font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--bone);opacity:.9;margin:36px 6px 14px}
+main[data-route=home] .page-h{padding:42px 44px;display:flex;flex-wrap:wrap;gap:22px;align-items:flex-end}
+main[data-route=home] .page-h .ph-t{flex:1 1 100%}
+main[data-route=home] .page-h h2{font-size:3.4rem;font-weight:500;letter-spacing:-.02em}
+.hero-act{display:flex;gap:12px;flex-wrap:wrap}
+.hero-act .btn.primary{padding:0 28px;min-height:52px;font-size:.9rem}
+.hero-act .btn:not(.primary){min-height:52px;font-size:.9rem}
+.side a.sb-i,.side .area-sw a,.cs-tab,.pill,.btn,.stat,.sheet-grid a{transition:background-color .24s,color .24s,border-color .24s,transform .15s cubic-bezier(.41,1.79,.64,1)}
+.btn:active,.pill:active{transform:scale(.97)}
+a.stat:hover{transform:translateY(-2px);background:#34423A}
+.side .sb-ic svg,.stat .st-ic svg{stroke-width:1.6}
+.side a.sb-i.on .sb-ic{color:var(--oxblood);opacity:1}
+.page-h h2{font-weight:500;letter-spacing:-.01em}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.grid.stats>*{animation:rise .42s cubic-bezier(.77,0,.175,1) both}
+.grid.stats>*:nth-child(2){animation-delay:50ms}.grid.stats>*:nth-child(3){animation-delay:100ms}.grid.stats>*:nth-child(4){animation-delay:150ms}.grid.stats>*:nth-child(5){animation-delay:200ms}.grid.stats>*:nth-child(n+6){animation-delay:250ms}
+.panel{padding:36px}
+.panel-h b{font-size:1.35rem;font-weight:600}
+.staff-n{font-size:1rem;font-weight:700}.staff-v{font-size:1.05rem;font-weight:700}
+.staff-t{height:8px}.staff-t i{background:var(--oxblood)}
+.fbar{padding:20px 26px}
+.pill,.chip-b{min-height:42px;padding:0 22px;font-size:.8rem;text-transform:uppercase}
+.cs-tab,.seg.tabs>a{min-height:46px;font-size:.9rem}
+.stat{align-content:space-between;min-height:176px}
+.stat .stat-v{align-self:end}
+main[data-route=home] .page-h{padding:30px 40px}
+main[data-route=home] .page-h h2{font-size:3rem}

@@ -127,7 +127,7 @@
 
   /* ---- الرئيسية: شريط الفلاتر + لوحة كفاءة الموظفين (من بيانات performance الحقيقية) ---- */
   function homeExtras(main) {
-    const greet = main.querySelector('.greet'); if (greet) { const m0 = meta('home'); greet.replaceWith(h('div', { class: 'page-h' }, tint(h('span', { class: 'ph-ic', 'aria-hidden': 'true' }, icon('home', 22)), m0.c), h('div', { class: 'ph-t' }, h('h2', null, greet.textContent.trim())))); }
+    const greet = main.querySelector('.greet'); if (greet) { const m0 = meta('home'); greet.replaceWith(h('div', { class: 'page-h' }, tint(h('span', { class: 'ph-ic', 'aria-hidden': 'true' }, icon('home', 22)), m0.c), h('div', { class: 'ph-t' }, h('h2', null, greet.textContent.trim())), h('div', { class: 'hero-act' }, can('picking') ? h('a', { class: 'btn primary', href: '#/picking' }, t('picking')) : null, can('returns') ? h('a', { class: 'btn', href: '#/returns' }, t('returns')) : null))); }
     const head = main.querySelector('.page-h'), box = [...main.children].find(x => x.tagName === 'DIV' && !x.classList.contains('page-h') && !x.classList.contains('row')); if (!box || !head) return;
     let days = Number(store.get('perf:days', 7)) || 7; if ([1, 7, 30].indexOf(days) < 0) days = 7;
     const chips = h('div', { class: 'fbar-c', role: 'group' }), body = h('div', { class: 'staff' });
