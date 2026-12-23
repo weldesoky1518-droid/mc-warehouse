@@ -141,7 +141,7 @@
         const d = await api('performance', { days }); if (!document.body.contains(body)) return;
         const us = (d.users || []).slice().sort((a, b) => b.pieces - a.pieces).slice(0, 6), mx = Math.max.apply(null, us.map(u => u.pieces).concat([1]));
         body.replaceChildren(...(d.hasData && us.length ? us.map(u => h('div', { class: 'staff-r' }, h('span', { class: 'staff-av', 'aria-hidden': 'true' }, initial(u.user)),
-          h('div', null, h('div', { class: 'staff-n' }, u.user, h('small', null, fmt(u.orders) + ' ' + t('staff_ord') + (u.piecesPerHour ? ' · ' + u.piecesPerHour + '/h' : ''))), h('div', { class: 'staff-t' }, h('i', { style: { width: Math.max(3, u.pieces / mx * 100) + '%' } }))),
+          h('div', null, h('div', { class: 'staff-n' }, u.user, h('small', null, fmt(u.orders) + ' ' + t('staff_ord') + (u.piecesPerHour ? ' · \u200E' + u.piecesPerHour + '/h' : ''))), h('div', { class: 'staff-t' }, h('i', { style: { width: Math.max(3, u.pieces / mx * 100) + '%' } }))),
           h('span', { class: 'staff-v' }, fmt(u.pieces) + ' ' + t('staff_pcs')))) : [h('div', { class: 'muted small' }, t('perf_nodata'))]));
       } catch (e) { body.replaceChildren(h('div', { class: 'muted small' }, e.message)); }
     }
