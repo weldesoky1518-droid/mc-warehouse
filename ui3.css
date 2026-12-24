@@ -257,3 +257,8 @@ html[dir=rtl] .dh-tip{transform:translateX(50%)}
 
 .dh-al li{border-bottom:1px solid var(--line)}.dh-al li:last-child{border-bottom:0}.dh-al a,.dh-al span{border-bottom:0!important}
 .dh-kv{white-space:nowrap}
+.dh-rng{display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap;padding:4px 6px 4px 12px;border:1px solid #C9CBC9;border-radius:9999px;background:#fff}
+.dh-rng.on{border-color:var(--petrol);box-shadow:0 0 0 2px rgba(11,79,92,.12)}
+.dh-rng label{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--muted)}
+.dh-date{height:36px;min-height:36px;padding:0 10px;border:0;background:transparent;font-size:.85rem;color:var(--ink);width:auto}
+.dh-rng .pill{min-height:36px}
