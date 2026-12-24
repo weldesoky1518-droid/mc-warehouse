@@ -262,3 +262,11 @@ html[dir=rtl] .dh-tip{transform:translateX(50%)}
 .dh-rng label{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--muted)}
 .dh-date{height:36px;min-height:36px;padding:0 10px;border:0;background:transparent;font-size:.85rem;color:var(--ink);width:auto}
 .dh-rng .pill{min-height:36px}
+
+/* سايدبار بطول الشاشة */
+@media (min-width:900px){
+ .side{inset-block:0!important;inset-inline-start:0!important;height:100vh!important;height:100dvh!important;border-radius:0 !important;border-start-end-radius:0;padding:22px 16px 16px;display:flex;flex-direction:column;overflow-y:auto}
+ .side .sb-user{margin-top:auto}
+ .top{margin-inline-start:var(--side-w)}
+ .main{margin-inline-start:var(--side-w);width:calc(100% - var(--side-w))}
+}
