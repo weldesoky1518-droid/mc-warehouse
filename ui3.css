@@ -394,3 +394,6 @@ html[dir=rtl] .xdr-p{inset-inline-end:auto;inset-inline-start:0;transform:transl
 .xdr-kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:12px 0;border-bottom:1px solid var(--line)}.xdr-kv b{font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){.pg-in>*,.toast::after{animation:none}.xdr-p,.xcp-p{transition:none}}
 .xfold span{font-size:20px;line-height:1;transform:translateY(-1px)}.shell.side-c .xfold span{display:inline-block;transform:rotate(180deg)}
+.pw-w{position:relative;display:block}.pw-w .inp{padding-right:48px;padding-left:16px;width:100%}
+.pw-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:none;border-radius:50%;color:var(--muted);cursor:pointer;display:grid;place-items:center}.pw-eye:hover{background:#F1F1EE;color:var(--ink)}
+.rem{display:flex;align-items:center;gap:10px;cursor:pointer;padding:4px 6px;font-size:.95rem}.rem input{width:20px;height:20px;accent-color:var(--petrol);margin:0}
