@@ -55,7 +55,7 @@
         pop);
       pop.replaceChildren(h('div', { class: 'sa-pop-l' }, more.map(([p, k]) => h('button', { type: 'button', class: 'sa-pop-i' + (isP(p) ? ' on' : ''), onclick: () => { close(); Range.set({ p }); } }, t(k)))),
         h('div', { class: 'sa-pop-c' }, h('b', null, t('sa_custom')), h('label', null, t('dh_from'), fIn), h('label', null, t('dh_to'), tIn),
-          h('button', { type: 'button', class: 'btn primary small', onclick: () => { const f = fIn.value, to = tIn.value; if (!f || !to || f > to || (new Date(to) - new Date(f)) / 864e5 > 400) return toast(t('dh_range_bad'), 'warn', 4000); close(); Range.set({ p: 'custom', from: f, to }); } }, t('sa_apply'))));
+          h('button', { type: 'button', class: 'btn primary small', onclick: () => { const f = fIn.value, to = tIn.value; if (!f || !to || f > to) return toast(t('dh_range_bad'), 'warn', 4000); close(); Range.set({ p: 'custom', from: f, to }); } }, t('sa_apply'))));
     };
     paint(); const sub = () => paint(); Range.subs.add(sub); wrap._off = () => { Range.subs.delete(sub); close(); };
     return wrap;

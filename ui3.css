@@ -263,12 +263,12 @@ html[dir=rtl] .dh-tip{transform:translateX(50%)}
 .dh-date{height:36px;min-height:36px;padding:0 10px;border:0;background:transparent;font-size:.85rem;color:var(--ink);width:auto}
 .dh-rng .pill{min-height:36px}
 
-/* سايدبار بطول الشاشة */
+/* سايدبار بطول الشاشة بحواف الكروت */
 @media (min-width:900px){
- .side{inset-block:0!important;inset-inline-start:0!important;height:100vh!important;height:100dvh!important;border-radius:0 !important;border-start-end-radius:0;padding:22px 16px 16px;display:flex;flex-direction:column;overflow-y:auto}
+ .side{inset-block:16px!important;inset-inline-start:16px!important;height:calc(100vh - 32px)!important;height:calc(100dvh - 32px)!important;border-radius:20px!important;padding:22px 16px 16px;display:flex;flex-direction:column;overflow-y:auto}
  .side .sb-user{margin-top:auto}
- .top{margin-inline-start:var(--side-w)}
- .main{margin-inline-start:var(--side-w);width:calc(100% - var(--side-w))}
+ .top{margin-inline-start:calc(var(--side-w) + 16px)}
+ .main{margin-inline-start:calc(var(--side-w) + 16px);width:calc(100% - var(--side-w) - 16px)}
 }
 
 /* ===== v15: viz + تحليلات المتجر ===== */
@@ -355,3 +355,11 @@ button.sa-k:hover{background:#F7F7F5}
 .sa-flags .dh-al li span{padding:9px 4px;gap:10px}.sa-flags .dh-card,.sa-flags{padding-block:20px}
 .sa-kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.sa-kpis .dh-k{padding:22px 20px}.sa-kpis .dh-kv{font-size:2.1rem}
 html[dir=rtl] .viz-hm-x span{transform:translateX(50%)}
+
+/* كروت المؤشرات منفصلة بنفس حواف باقي الكروت + تابات تتلف */
+.sa-kpis,.sa-kk .dh-kpis{background:none;border:0;border-radius:0;overflow:visible;gap:16px;margin-bottom:0}
+.sa-kpis .dh-k,.sa-kk .dh-k{background:#fff;border:1px solid var(--line)!important;border-radius:20px;padding:22px 24px}
+.sa-kpis .dh-k.on{border-color:var(--petrol)!important}
+.sa-kk{margin-top:16px}.sa-kk .dh-kpis{grid-template-columns:repeat(3,1fr)}
+.sa-tabs{flex-wrap:wrap;overflow:visible;position:static;padding:4px 0 8px;margin:0 0 6px}
+@media (max-width:1100px){.sa-kk .dh-kpis{grid-template-columns:repeat(2,1fr)}}

@@ -1,7 +1,7 @@
 /* ===== v14: رئيسية داشبورد — شارتس مختلفة من بيانات حقيقية (SVG بدون مكتبات) ===== */
 (function () {
   const add = (L, o) => { for (const k in o) I18N[L][k] = o[k]; };
-  add('ar', { dh_hello: 'أهلاً', dh_upd: 'آخر تحديث', dh_r7: '7 أيام', dh_r14: '14 يوم', dh_r30: '30 يوم', dh_from: 'من', dh_to: 'إلى', dh_apply: 'تطبيق', dh_range_bad: 'اختار تاريخ بداية قبل النهاية (وأقصى مدة 92 يوم)', dh_custom: 'فترة مخصصة', dh_k_ready: 'أوردر جاهز للتحضير', dh_k_ready_s: 'من {n} أوردر مفتوح', dh_k_short: 'أوردر ناقص', dh_k_short_s: 'محتاج توريد أو بديل',
+  add('ar', { dh_hello: 'أهلاً', dh_upd: 'آخر تحديث', dh_r7: '7 أيام', dh_r14: '14 يوم', dh_r30: '30 يوم', dh_from: 'من', dh_to: 'إلى', dh_apply: 'تطبيق', dh_range_bad: 'اختار تاريخ بداية قبل النهاية ', dh_custom: 'فترة مخصصة', dh_k_ready: 'أوردر جاهز للتحضير', dh_k_ready_s: 'من {n} أوردر مفتوح', dh_k_short: 'أوردر ناقص', dh_k_short_s: 'محتاج توريد أو بديل',
     dh_k_stock: 'المخزون الفعلي', dh_k_stock_s: '{n} صنف', dh_k_sales: 'مبيعات الفترة', dh_k_sales_s: '{n} أوردر', dh_trend: 'الأوردرات والتحضير', dh_s_orders: 'أوردرات جديدة', dh_s_picked: 'قطع اتحضّرت', dh_ship: 'حالة الشحنات', dh_ship_n: 'شحنة', dh_sg_ok: 'اتسلمت', dh_sg_way: 'في الطريق', dh_sg_ret: 'مرتجعة',
     dh_pipe: 'الأوردرات المفتوحة', dh_p_ready: 'جاهز للتحضير', dh_p_short: 'ناقص', dh_p_held: 'موقوف حاليًا', dh_reorder: 'أصناف هتخلص قريب', dh_c_item: 'الصنف', dh_c_avail: 'المتاح', dh_c_cover: 'بيكفي', dh_day: 'يوم', dh_staff: 'أداء الفريق', dh_c_user: 'الموظف', dh_c_ord: 'أوردر', dh_c_pcs: 'قطعة', dh_c_ph: 'قطعة/ساعة',
     dh_att: 'محتاج انتباه', dh_a_short: 'أوردرات ناقصة', dh_a_noloc: 'أصناف بدون مكان', dh_a_exc: 'استثناءات مفتوحة', dh_a_put: 'مرتجعات محتاجة توزيع', dh_a_held: 'أوردرات موقوفة', dh_a_gap: 'أصناف فيها فرق', dh_none: 'مفيش حاجة دلوقتي', dh_nodata: 'مفيش بيانات للفترة دي', dh_all_clear: 'تمام — مفيش حاجة معلّقة' });
@@ -54,7 +54,7 @@
     const iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10), todayS = iso(new Date());
     let R = store.get('dash:range', null); if (!R || (!R.days && !(R.from && R.to))) R = { days: 7 };
     if (R.days && [7, 14, 30].indexOf(R.days) < 0) R = { days: 7 };
-    const args = () => { if (R.days) return { days: R.days }; const n = Math.round((new Date(todayS) - new Date(R.from)) / 864e5) + 1; return { days: Math.min(Math.max(n, 1), 92), from: R.from, to: R.to }; };
+    const args = () => { if (R.days) return { days: R.days }; const n = Math.round((new Date(todayS) - new Date(R.from)) / 864e5) + 1; return { days: Math.min(Math.max(n, 1), 1000), from: R.from, to: R.to }; };
     const head = h('div', { class: 'dash-h' }), kpis = h('div'), body = h('div', { class: 'dh-grid' }), shBox = h('div', { class: 'muted small sh-line' });
     const chips = h('div', { class: 'fbar-c', role: 'group' });
     async function refreshAll(e) {
@@ -67,7 +67,7 @@
     const setR = r => { R = r; store.set('dash:range', R); load(); };
     const paintChips = () => {
       const fIn = h('input', { type: 'date', class: 'inp dh-date', max: todayS, value: R.from || '', 'aria-label': t('dh_from') }), tIn = h('input', { type: 'date', class: 'inp dh-date', max: todayS, value: R.to || '', 'aria-label': t('dh_to') });
-      const apply = () => { const f = fIn.value, to = tIn.value; if (!f || !to || f > to || (new Date(to) - new Date(f)) / 864e5 > 91) return toast(t('dh_range_bad'), 'warn', 5000); setR({ from: f, to }); };
+      const apply = () => { const f = fIn.value, to = tIn.value; if (!f || !to || f > to || (new Date(to) - new Date(f)) / 864e5 > 1000) return toast(t('dh_range_bad'), 'warn', 5000); setR({ from: f, to }); };
       chips.replaceChildren(...[[7, 'dh_r7'], [14, 'dh_r14'], [30, 'dh_r30']].map(x => h('button', { type: 'button', class: 'pill' + (R.days === x[0] ? ' on' : ''), 'aria-pressed': String(R.days === x[0]), onclick: () => setR({ days: x[0] }) }, t(x[1]))),
         h('span', { class: 'dh-rng' + (R.from ? ' on' : ''), role: 'group', 'aria-label': t('dh_custom') }, h('label', null, t('dh_from'), fIn), h('label', null, t('dh_to'), tIn), h('button', { type: 'button', class: 'pill', onclick: apply }, t('dh_apply'))));
     };
