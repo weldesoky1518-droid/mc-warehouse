@@ -121,7 +121,7 @@
   };
 
   P.products = (d, cx) => {
-    let sel = null, szSel = null; const tb = V.table({ name: 'products', rows: d.top, rowKey: 'p', pageSize: 10, sel, onRow: r => { sel = sel === r.p ? null : r.p; tb.update(d.top, sel); drawBars(); },
+    let sel = null, szSel = null; const tb = V.table({ name: 'products', rows: d.top, rowKey: 'p', pageSize: 10, sel, onRow: r => { sel = sel === r.p ? null : r.p; tb.update(d.top, sel); drawBars(); if (sel && window.Drawer) Drawer.open(r.p, [h('div', null, [[t('sa_qty'), nf(r.qty)], [t('sa_rev'), egp(r.rev) + ' ' + t('egp')], [t('sa_ords'), nf(r.orders)], [t('sa_price'), egp(r.price) + ' ' + t('egp')], [t('sa_pareto'), pc(d.totals.rev ? Math.round(r.rev / d.totals.rev * 1000) / 10 : 0)]].map(([a, b]) => h('div', { class: 'xdr-kv' }, h('span', { class: 'muted' }, a), h('b', null, b))))]); },
       cols: [{ k: 'p', label: t('sa_prod') }, { k: 'qty', label: t('sa_qty'), num: 1, f: nf }, { k: 'rev', label: t('sa_rev'), num: 1, f: egp }, { k: 'orders', label: t('sa_ords'), num: 1, f: nf }, { k: 'price', label: t('sa_price'), num: 1, f: egp }] });
     const bx = h('div'), szb = h('div'); const drawBars = () => bx.replaceChildren(V.hbars({ rows: d.top.slice(0, 10).slice().sort((a, b) => b.rev - a.rev), label: 'p', value: 'rev', fmt: egp, vlabel: t('sa_rev'), sel, onPick: r => { sel = sel === r.p ? null : r.p; tb.update(d.top, sel); drawBars(); } }));
     drawBars(); szb.replaceChildren(V.donut({ parts: d.sizes.slice(0, 8).map(s => ({ l: s.k, n: s.qty })), unit: t('sa_pcs'), label: t('sa_size') }));
