@@ -19,9 +19,9 @@ class ScanQueue {
   async drain(maxMs) { const t0 = Date.now(); while ((this.items.length || this.busy) && Date.now() - t0 < (maxMs || 20000)) { this.kick(0); await new Promise(r => setTimeout(r, 250)); } return !this.items.length; }
 }
 
-const NAV_ORDER = ['home', 'picking', 'putaway', 'returns', 'handover', 'courier', 'analytics', 'lookup', 'compare', 'exceptions', 'adjustments', 'performance', 'import', 'ask', 'chatbot', 'locations', 'config', 'users', 'audit', 'settings'];
+const NAV_ORDER = ['home', 'picking', 'putaway', 'returns', 'courier', 'shop', 'analytics', 'lookup', 'compare', 'exceptions', 'adjustments', 'performance', 'import', 'ask', 'chatbot', 'locations', 'config', 'users', 'audit', 'settings'];
 const NAV_PRIMARY = ['home', 'picking', 'putaway', 'returns', 'courier', 'lookup'];
-const NAV_GROUPS = [['grp_ops', ['picking', 'putaway', 'returns', 'handover']], ['grp_track', ['analytics', 'courier', 'lookup', 'compare', 'exceptions', 'performance']], ['grp_admin', ['adjustments', 'import', 'ask', 'chatbot', 'locations', 'config', 'users', 'audit', 'settings']]];
+const NAV_GROUPS = [['grp_ops', ['picking', 'putaway', 'returns']], ['grp_track', ['shop', 'analytics', 'courier', 'lookup', 'compare', 'exceptions', 'performance']], ['grp_admin', ['adjustments', 'import', 'ask', 'chatbot', 'locations', 'config', 'users', 'audit', 'settings']]];
 const Routes = {};   // name -> { perm, icon, label, view(main, param) -> cleanup? }
 const Shell = {
   cleanup: null, main: null,

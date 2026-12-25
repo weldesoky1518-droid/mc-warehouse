@@ -55,66 +55,6 @@ function cmpGaps(box) {
   }).catch(e => box.replaceChildren(errorBox(e, () => location.reload())));
 }
 
-/* ---- الجرد بالمكان ---- */
-Routes.count = { icon: 'clip', label: 'count', perm: 'count', view(main) {
-  const box = h('div'); main.append(pageHead(t('count')), box);
-  let loc = '', scans = [], exp = null;
-  const fb = h('div', { class: 'fb-box' }), prog = h('div', { class: 'muted' });
-  function step1() {
-    const inp = h('input', { class: 'inp', dir: 'ltr', placeholder: t('cnt_loc_ph'), autocapitalize: 'characters', 'aria-label': t('cnt_loc_ph') });
-    const go = async e => { const v = inp.value.trim(); if (!v) return; await busy(e && e.currentTarget, async () => { exp = await api('countExpected', { location: v }); loc = exp.location; scans = []; step2(); }); };
-    inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
-    box.replaceChildren(h('div', { class: 'card' }, h('p', { class: 'muted' }, t('cnt_hint')), inp, h('button', { class: 'btn primary block', onclick: go }, t('cnt_start'))));
-    inp.focus();
-  }
-  function step2() {
-    const counted = () => { const m = {}; scans.forEach(s => m[s.upc] = (m[s.upc] || 0) + 1); return m; };
-    const list = h('div', { class: 'list card' });
-    const sp = scanPanel({ onScan: raw => { const upc = raw.trim(); if (!BCX.test(upc)) { beep('bad'); fb.replaceChildren(feedback('bad', t('st_INVALID'), upc)); return; }
-      scans.push({ id: uid(), upc }); const known = exp.rows.some(r => r.u === upc); beep(known ? 'ok' : 'warn'); fb.replaceChildren(feedback(known ? 'ok' : 'warn', (exp.rows.find(r => r.u === upc) || {}).t || upc, known ? '' : t('cnt_unknown'))); draw(); } });
-    const undo = () => { scans.pop(); draw(); };
-    function draw() {
-      const c = counted(), keys = Object.keys(c); prog.textContent = t('cnt_progress', { n: scans.length, e: fmt(exp.pieces) });
-      const items = exp.rows.map(r => ({ u: r.u, t: r.t || r.sku, exp: r.exp, c: c[r.u] || 0 })).concat(keys.filter(u => !exp.rows.some(r => r.u === u)).map(u => ({ u, t: u, exp: 0, c: c[u], extra: true })));
-      items.sort((a, b) => (b.c !== a.c ? (b.c ? 1 : -1) : 0) || b.exp - a.exp);
-      list.replaceChildren(...items.slice(0, 150).map(r => h('div', { class: 'li static ' + (r.c === r.exp ? 'ok' : (r.c ? 'warn' : '')) }, h('div', { class: 'li-main' }, h('b', null, r.t), h('div', { class: 'muted small ltr' }, r.u + (r.extra ? ' · ' + t('cnt_unknown') : ''))), h('div', { class: 'li-side' }, h('span', { class: 'qty big' }, r.c + (exp.opening || true ? ' / ' + r.exp : ''))))));
-    }
-    const finish = async e => {
-      if (!scans.length) return toast(t('cnt_none'), 'warn');
-      if (!(await confirmBox(t('cnt_confirm', { n: scans.length, l: loc })))) return;
-      await busy(e.currentTarget, async () => { const r = await api('countSubmit', { location: loc, scans }, { timeout: 120000 }); sp.destroy(); result(r); });
-    };
-    box.replaceChildren(h('div', { class: 'row' }, h('h3', { class: 'loc-h ltr' }, loc), h('span', { class: 'muted small' }, t('cnt_basis') + ': ' + exp.basis)), sp.el, fb, prog, list,
-      h('div', { class: 'row' }, h('button', { class: 'btn', onclick: undo }, icon('undo', 16), ' ', t('undo')), h('button', { class: 'btn primary', onclick: finish }, icon('check', 16), ' ', t('cnt_finish'))));
-    draw(); sp.focus();
-  }
-  function result(r) {
-    box.replaceChildren(h('div', { class: 'card' }, h('h3', null, r.message), h('div', { class: 'row3 sum' }, [[t('cnt_items'), r.items], [t('cnt_ok'), r.ok], [t('cnt_diffs'), r.diffs]].map(x => h('div', { class: 'mini' }, h('div', { class: 'mini-v' }, fmt(x[1])), h('div', { class: 'mini-l' }, x[0])))), h('div', { class: 'muted' }, t('cnt_acc') + ': ' + r.accuracy + '%')),
-      r.rows.length ? h('div', { class: 'list card' }, r.rows.map(x => h('div', { class: 'li static' }, h('div', { class: 'li-main' }, h('b', null, x.t || x.u), h('div', { class: 'muted small ltr' }, x.u + ' · ' + x.st)), h('div', { class: 'li-side' }, h('span', { class: 'qty big ' + (x.diff < 0 ? 'neg' : 'pos') }, sgn(x.diff)), h('small', { class: 'muted' }, x.cnt + ' / ' + x.exp))))) : null,
-      h('button', { class: 'btn primary block', onclick: step1 }, t('cnt_next')));
-  }
-  step1();
-} };
-
-/* ---- تسليم الشحنات للكوريير ---- */
-Routes.handover = { icon: 'truck', label: 'handover', perm: 'handover', view(main) {
-  const fb = h('div', { class: 'fb-box' }), sumBox = h('div'), listBox = h('div');
-  const sp = scanPanel({ placeholder: t('ho_ph'), onScan: async raw => {
-    const w = raw.trim(); if (w.length < 8) { beep('bad'); fb.replaceChildren(feedback('bad', t('st_INVALID'), w)); return; }
-    try { const r = await api('handoverScan', { waybill: w }); beep(r.dup ? 'warn' : (r.known ? 'ok' : 'warn')); fb.replaceChildren(feedback(r.dup ? 'warn' : (r.known ? 'ok' : 'warn'), r.waybill + (r.order ? ' · #' + r.order : ''), r.message)); loadSum(); }
-    catch (e) { beep('bad'); fb.replaceChildren(feedback('bad', e.message, w)); } } });
-  main.append(pageHead(t('handover')), sp.el, fb, sumBox, listBox);
-  async function loadSum() {
-    try {
-      const d = await api('handoverSummary');
-      sumBox.replaceChildren(h('div', { class: 'row3 sum' }, h('div', { class: 'mini' }, h('div', { class: 'mini-v' }, fmt(d.today)), h('div', { class: 'mini-l' }, t('ho_today'))), h('div', { class: 'mini t-' + (d.missingCount ? 'warn' : 'ok') }, h('div', { class: 'mini-v' }, fmt(d.missingCount)), h('div', { class: 'mini-l' }, t('ho_missing')))));
-      listBox.replaceChildren(d.missing.length ? h('div', { class: 'card' }, h('h4', null, t('ho_missing_h')), h('div', { class: 'muted small' }, t('ho_missing_hint')), d.missing.map(m => h('div', { class: 'li static' }, h('div', { class: 'li-main ltr' }, m.w), h('small', { class: 'muted' }, '#' + m.order)))) : null,
-        d.recent.length ? h('div', { class: 'card' }, h('h4', null, t('ho_recent')), d.recent.map(m => h('div', { class: 'li static' }, h('div', { class: 'li-main ltr' }, m.w), h('small', { class: 'muted' }, (m.order ? '#' + m.order + ' · ' : '') + m.st)))) : null);
-    } catch (e) { sumBox.replaceChildren(errorBox(e, loadSum)); }
-  }
-  loadSum(); sp.focus(); return () => sp.destroy();
-} };
-
 /* ---- اسأل (AI) ---- */
 Routes.ask = { icon: 'chat', label: 'ask', perm: 'ask', view(main) {
   const log = h('div', { class: 'ask-log' }), inp = h('textarea', { class: 'inp', rows: 2, maxlength: 500, placeholder: t('ask_ph'), 'aria-label': t('ask_ph') });
@@ -167,7 +107,7 @@ Routes.lookupall = { icon: 'search', label: 'lookup', perm: 'lookup', nav: false
 const IMP_KINDS = [['onhand', 'imp_onhand', 'imp_onhand_d'], ['receiving', 'imp_receiving', 'imp_receiving_d'], ['courier', 'imp_courier', 'imp_courier_d'], ['sales', 'imp_sales', 'imp_sales_d']];
 function loadXlsx() {
   if (window.XLSX) return Promise.resolve();
-  return new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; s.onload = () => window.XLSX ? ok() : no(new Error(t('imp_lib_err'))); s.onerror = () => no(new Error(t('imp_lib_err'))); document.head.append(s); });
+  return new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; s.integrity = 'sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw'; s.crossOrigin = 'anonymous'; s.onload = () => window.XLSX ? ok() : no(new Error(t('imp_lib_err'))); s.onerror = () => no(new Error(t('imp_lib_err'))); document.head.append(s); });
 }
 const pad2 = n => String(n).padStart(2, '0');
 const dStr = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
