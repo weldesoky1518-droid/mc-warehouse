@@ -77,22 +77,26 @@ function ForceChange() {
   } }, h('p', { class: 'muted' }, t('force_change')), old, nw, err, btn);
   return h('div', { class: 'auth' }, h('div', { class: 'card auth-card' }, h('div', { class: 'logo-big' }, raffLogo(64, false)), h('h1', null, t('change_pin')), form, h('button', { class: 'btn block', type: 'button', onclick: () => signOut() }, t('logout'))));
 }
+Object.assign(I18N.ar, { pw_show: 'إظهار كلمة السر', pw_hide: 'إخفاء كلمة السر', remember: 'حفظ تسجيل الدخول' });
+Object.assign(ICONS, { eye: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', eyeoff: 'M3 3l18 18M10.6 6.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.8 9.8 0 0 0 4.2-.9M9.9 9.9a3 3 0 0 0 4.2 4.2' });
 function Login() {
   const u = h('input', { class: 'inp', autocomplete: 'username', autocapitalize: 'off', autocorrect: 'off', placeholder: t('username'), 'aria-label': t('username'), value: store.get('lastUser', ''), dir: 'ltr' });
   const p = h('input', { class: 'inp', type: 'password', autocomplete: 'current-password', placeholder: t('pin'), 'aria-label': t('pin'), maxlength: 72, dir: 'ltr' });
-  const dev = h('input', { class: 'inp', autocomplete: 'off', placeholder: t('dev_name'), 'aria-label': t('dev_name'), maxlength: 40, value: store.get('devName', '') });
+  const eye = h('button', { type: 'button', class: 'pw-eye', 'aria-label': t('pw_show'), 'aria-pressed': 'false', title: t('pw_show'), onclick: () => { const on = p.type === 'password'; p.type = on ? 'text' : 'password'; eye.setAttribute('aria-pressed', String(on)); eye.setAttribute('aria-label', t(on ? 'pw_hide' : 'pw_show')); eye.title = eye.getAttribute('aria-label'); eye.replaceChildren(icon(on ? 'eyeoff' : 'eye', 20)); p.focus(); } }, icon('eye', 20));
+  const rem = h('input', { type: 'checkbox', id: 'rem-me', checked: store.get('remember', true) });
+  const remL = h('label', { class: 'rem', for: 'rem-me' }, rem, h('span', null, t('remember')));
   const err = h('div', { class: 'err', role: 'alert' });
   const btn = h('button', { class: 'btn primary block', type: 'submit' }, t('signin'));
   const form = h('form', { onsubmit: e => { e.preventDefault(); err.textContent = '';
     btn.disabled = true; btn.classList.add('busy');
     (async () => {
-      store.set('devName', dev.value.trim().slice(0, 40));
-      const d = await api('login', { username: u.value, pin: p.value }, { noAuth: true }); store.set('lastUser', u.value.trim().toLowerCase()); saveSession(d); store.set('mustChange', !!d.mustChange);
+      store.set('remember', rem.checked); if (!store.get('devName', '')) store.set('devName', (/Android|iPhone|iPad/.test(navigator.userAgent) ? 'موبايل' : 'كمبيوتر'));
+      const d = await api('login', { username: u.value, pin: p.value, remember: rem.checked }, { noAuth: true }); store.set('lastUser', u.value.trim().toLowerCase()); saveSession(d); store.set('mustChange', !!d.mustChange);
       if (d.user.lang) { setLang(d.user.lang); store.set('lang', d.user.lang); }
       const me = await api('me').catch(() => null); if (me) App.lookerUrl = me.lookerUrl || '';
       location.hash = '#/home'; Shell.render();
     })().catch(ex => { err.textContent = ex.message; p.value = ''; p.focus(); btn.disabled = false; btn.classList.remove('busy'); });
-  } }, u, p, dev, h('small', { class: 'muted' }, t('dev_name_hint')), err, btn);
+  } }, u, h('div', { class: 'pw-w' }, p, eye), remL, err, btn);
   setTimeout(() => (u.value ? p : u).focus(), 50);
   return h('div', { class: 'auth' }, h('div', { class: 'card auth-card' }, h('div', { class: 'logo-big' }, raffLogo(64, false)), h('h1', null, t('app')), form, LangSwitch()));
 }
