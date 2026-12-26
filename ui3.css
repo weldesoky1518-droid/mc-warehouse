@@ -342,6 +342,7 @@ button.sa-k:hover{background:#F7F7F5}
 .sa-cat-go{font-size:.8rem;color:var(--muted);margin-top:auto;padding-top:8px}.sa-cat:hover .sa-cat-go{color:var(--petrol)}
 .sa-note{padding:16px 20px;border-radius:14px;background:#fff;border:1px solid var(--line);margin-top:16px;color:var(--muted)}
 .sa-note.warn{background:#FFF6E6;border-color:#F2D9A8;color:#6B4A0A}
+.sa-gap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:12px;background:#FFF6E5;border:1px solid #F2D9A6;border-radius:16px;color:#6B4A0B;font-size:14px}
 .sa-empty{text-align:center;padding:64px 20px;background:#fff;border:1px solid var(--line);border-radius:22px;display:grid;gap:12px;justify-items:center}
 .sa-empty p{max-width:480px;margin:0}.sa-empty-i{width:72px;height:72px;border-radius:20px;background:#E6F0F1;color:var(--petrol);display:grid;place-items:center}
 .sa-hl{display:grid;gap:10px}.sa-hl p{margin:0}.sa-hb{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.sa-hb label{display:grid;gap:4px;font-size:.82rem;color:var(--muted)}

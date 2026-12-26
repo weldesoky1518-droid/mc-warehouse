@@ -19,6 +19,7 @@
     sa_cov: 'التغطية', sa_gap: 'فرق عن Raff', sa_q: 'جودة البيانات', sa_status: 'حالة السحب', sa_start: 'ابدأ سحب التاريخ', sa_stop: 'أوقف السحب', sa_run: 'شغّل دفعة دلوقتي', sa_from: 'من تاريخ', sa_writes: 'كتابات النهارده', sa_running: 'السحب شغال', sa_idle: 'السحب متوقف', sa_done: 'التاريخ اتسحب كله', sa_rows: 'أوردر مخزّن', sa_tier0: 'كل الحقول متاحة', sa_tier1: 'بدون العملاء (صلاحية ناقصة)', sa_tier2: 'بدون العملاء والعناوين (صلاحية ناقصة)',
     sa_empty_t: 'لسه ما اتسحبتش بيانات المتجر', sa_empty_d: 'ابدأ سحب تاريخ الأوردرات من Shopify مرة واحدة، وبعدها بيتحدّث لوحده. السحب بيتم على دفعات صغيرة عشان ما يأثرش على الشغل.', sa_empty_nopriv: 'اطلب من الأدمن يبدأ سحب البيانات.',
     sa_f_cancel_up: 'نسبة الإلغاء ارتفعت: {v}% (كانت {p}%)', sa_f_refund_high: 'نسبة الاسترداد عالية: {v}%', sa_f_ship_slow: 'متوسط وقت الشحن بطيء: {v} ساعة', sa_f_orders_down: 'الأوردرات قلّت: {v} (كانت {p})', sa_f_aov_down: 'متوسط الأوردر نزل: {v} (كان {p})', sa_f_none: 'مفيش ملاحظات في الفترة دي',
+    sa_gap_msg: 'لسه بيتم سحب الأوردرات القديمة، والداتا متاحة لحد', sa_gap_btn: 'اعرض الداتا المتاحة',
     sa_nodata: 'مفيش بيانات', sa_err: 'مقدرناش نحمّل القسم' });
   const S_ = [['summary', 'chart'], ['sales', 'bag'], ['products', 'cube'], ['customers', 'users'], ['geo', 'pin'], ['fulfil', 'truck'], ['returns', 'undo'], ['channels', 'tag'], ['inventory', 'inbox'], ['health', 'gauge']];
   Object.assign(ICONS, { bag: 'M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0', cube: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5', pin: 'M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', tag: 'M3 12V4h8l10 10-8 8zM7.5 8h.01', gauge: 'M4 18a8 8 0 1 1 16 0M12 18l4-6' });
@@ -212,7 +213,10 @@
       if (d.empty) return box.replaceChildren(h('div', { class: 'sa-empty' }, h('div', { class: 'sa-empty-i' }, icon('bag', 34)), h('h3', null, t('sa_empty_t')), h('p', { class: 'muted' }, t('sa_empty_d')),
         can('config') ? h('button', { class: 'btn primary', onclick: async e => { await busy(e.currentTarget, async () => { try { await api('saStart', {}); await api('saRun', {}); toast(t('sa_running'), 'ok', 3000); load(true); } catch (err) { toast(err.message, 'bad', 7000); } }); } }, t('sa_start')) : h('p', null, t('sa_empty_nopriv'))));
       let out; try { out = P[sec](d, cx); } catch (e) { console.error("SA", e.stack, Object.keys(d).join()); return box.replaceChildren(errorBox(e, () => load(true))); }
-      const kids = (Array.isArray(out) ? out : [out]).flat().filter(Boolean); box.replaceChildren(...kids);
+      const kids = (Array.isArray(out) ? out : [out]).flat().filter(Boolean);
+      if (status && status.rows && status.to && !status.backfillDone && r.to > status.to) kids.unshift(h('div', { class: 'sa-gap', role: 'status' }, h('span', null, t('sa_gap_msg') + ' ' + dlab(status.to) + (status.running ? ' — ' + t('sa_running') : '')),
+        h('button', { type: 'button', class: 'btn small', onclick: () => Range.set({ p: 'custom', from: status.from, to: status.to }) }, t('sa_gap_btn'))));
+      box.replaceChildren(...kids);
       if (status && status.running && !timer) timer = setInterval(() => { if (!document.body.contains(box)) { clearInterval(timer); return; } api('saStatus').then(s => { if (s && !s.running) { clearInterval(timer); timer = 0; load(); } }).catch(() => {}); }, 15000);
     }
     const onRange = () => { cx.f = Object.assign({}, cx.f); load(); }; Range.subs.add(onRange); load(true);
