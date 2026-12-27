@@ -19,8 +19,10 @@
     sa_cov: 'التغطية', sa_gap: 'فرق عن Raff', sa_q: 'جودة البيانات', sa_status: 'حالة السحب', sa_start: 'ابدأ سحب التاريخ', sa_stop: 'أوقف السحب', sa_run: 'شغّل دفعة دلوقتي', sa_from: 'من تاريخ', sa_writes: 'كتابات النهارده', sa_running: 'السحب شغال', sa_idle: 'السحب متوقف', sa_done: 'التاريخ اتسحب كله', sa_rows: 'أوردر مخزّن', sa_tier0: 'كل الحقول متاحة', sa_tier1: 'بدون العملاء (صلاحية ناقصة)', sa_tier2: 'بدون العملاء والعناوين (صلاحية ناقصة)',
     sa_empty_t: 'لسه ما اتسحبتش بيانات المتجر', sa_empty_d: 'ابدأ سحب تاريخ الأوردرات من Shopify مرة واحدة، وبعدها بيتحدّث لوحده. السحب بيتم على دفعات صغيرة عشان ما يأثرش على الشغل.', sa_empty_nopriv: 'اطلب من الأدمن يبدأ سحب البيانات.',
     sa_f_cancel_up: 'نسبة الإلغاء ارتفعت: {v}% (كانت {p}%)', sa_f_refund_high: 'نسبة الاسترداد عالية: {v}%', sa_f_ship_slow: 'متوسط وقت الشحن بطيء: {v} ساعة', sa_f_orders_down: 'الأوردرات قلّت: {v} (كانت {p})', sa_f_aov_down: 'متوسط الأوردر نزل: {v} (كان {p})', sa_f_none: 'مفيش ملاحظات في الفترة دي',
-    sa_nodata: 'مفيش بيانات', sa_err: 'مقدرناش نحمّل القسم' });
-  const S_ = [['summary', 'chart'], ['sales', 'bag'], ['products', 'cube'], ['customers', 'users'], ['geo', 'pin'], ['fulfil', 'truck'], ['returns', 'undo'], ['channels', 'tag'], ['inventory', 'inbox'], ['health', 'gauge']];
+    sa_team: 'الفريق والتحضير', sa_onhand: 'مخزون On Hand', sa_catalog: 'كتالوج Shopify', sa_shipping: 'شركات الشحن', sa_d_team: 'إنتاجية التحضير يوم بيوم وكل موظف', sa_d_onhand: 'رصيد المخزن حسب القسم والسيزون والمقاس واللون', sa_d_catalog: 'أصناف Shopify مقابل المخزن: صفر، من غير باركود، ناقص', sa_d_shipping: 'التسليم والمرتجع والتحصيل لكل شركة شحن والشحنات المتعطلة',
+    sa_pick: 'القطع اللي اتحضّرت يوميًا', sa_people: 'إنتاجية الفريق', sa_pcs_u: 'قطعة', sa_ordn: 'أوردر', sa_nodata: 'مفيش بيانات', sa_err: 'مقدرناش نحمّل القسم' });
+  const S_ = [['summary', 'chart'], ['sales', 'bag'], ['products', 'cube'], ['customers', 'users'], ['geo', 'pin'], ['fulfil', 'truck'], ['returns', 'undo'], ['channels', 'tag'], ['inventory', 'inbox'], ['team', 'users'], ['onhand', 'cube'], ['catalog', 'tag'], ['shipping', 'truck'], ['health', 'gauge']];
+  const EXT = { team: 1, onhand: 1, catalog: 1, shipping: 1 }; // أقسام من الـAPI القديم (مش بتتفلتر بالفلتر المتقاطع)
   Object.assign(ICONS, { bag: 'M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0', cube: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5', pin: 'M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', tag: 'M3 12V4h8l10 10-8 8zM7.5 8h.01', gauge: 'M4 18a8 8 0 1 1 16 0M12 18l4-6' });
   const V = Viz, C = V.C, nf = V.nf, egp = n => nf(Math.round(Number(n) || 0)), pc = n => nf(n) + '%';
   const dstr = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10), addD = (s, n) => dstr(new Date(Date.parse(s + 'T12:00:00') + n * 864e5));
@@ -73,7 +75,7 @@
   function filterBar(sec) {
     const wrap = h('div', { class: 'sa-fb', role: 'region', 'aria-label': 'الفلاتر' });
     const paint = () => {
-      const ks = Object.keys(Filt.f); wrap.hidden = false;
+      const ks = Object.keys(Filt.f); wrap.hidden = !!EXT[sec]; if (EXT[sec]) return;
       if (!ks.length) { wrap.className = 'sa-fb idle'; wrap.replaceChildren(icon('chart', 14), h('span', null, 'اضغط على أي عنصر في الرسوم (محافظة، منتج، قناة…) وكل أرقام الصفحة هتتفلتر عليه')); return; }
       wrap.className = 'sa-fb';
       const note_ = sec === 'customers' || sec === 'health' ? h('small', { class: 'muted' }, sec === 'customers' ? 'العملاء محسوبين على كل الأوردرات ومش بيتفلتروا' : 'صحة البيانات مش بتتفلتر') : null;
@@ -218,6 +220,18 @@
         card(t('sa_ck'), h('div', { class: 'sa-hl' }, h('p', null, t('sa_ck_n') + ': ' + nf(d.counts.checkouts)), h('p', null, 'بنود الأوردرات: ' + nf(d.counts.lines)), h('p', null, 'استرداد: ' + nf(d.counts.refunds)), st.ckNote ? h('p', { class: 'muted small' }, st.ckNote) : null), ''))];
   };
 
+  /* ---------- أقسام منقولة من التحليلات القديمة ---------- */
+  const rngDays = () => { const r = Range.resolve(); return Math.min(Math.max(Math.round((Date.parse(r.to + 'T12:00:00') - Date.parse(r.from + 'T12:00:00')) / 864e5) + 1, 1), 90); };
+  async function extTeam(box) {
+    const a = await api('analytics', { days: rngDays() });
+    const pk = (a.picking || []).map(r => ({ ...r, lbl: String(r.d).slice(5).replace('-', '/') })), pp = a.people || [];
+    const tot = pk.reduce((s, r) => s + (r.pieces || 0), 0), od = pk.reduce((s, r) => s + (r.orders || 0), 0);
+    box.replaceChildren(...[kpiRow([tile({ label: t('sa_pick'), value: tot, sub: t('sa_pcs') }), tile({ label: t('sa_k_orders'), value: od, sub: t('sa_orders_u') }), tile({ label: t('sa_people'), value: pp.length })]),
+      h('div', { class: 'dh-grid sa-g' }, card(t('sa_pick'), pk.length ? V.bars({ rows: pk, x: 'd', series: [{ key: 'pieces', label: t('sa_pcs_u'), color: C.pet }] }) : h('div', { class: 'viz-empty' }, t('sa_nodata')), 'full'),
+        card(t('sa_people'), pp.length ? V.table({ name: 'team', rows: pp, search: false, pageSize: 12, cols: [{ k: 'user', label: 'الموظف' }, { k: 'pieces', label: t('sa_pcs_u'), num: 1, f: nf }, { k: 'orders', label: t('sa_ordn'), num: 1, f: nf }] }) : h('div', { class: 'viz-empty' }, t('sa_nodata')), 'full'))]);
+  }
+  async function extAnX(tab, box, reload) { const wrap = h('div', { class: 'sa-legacy' }); box.replaceChildren(wrap); await AnX(tab === 'catalog' ? 'shopify' : tab, wrap, rngDays(), reload); }
+
   /* ---------- الراوت ---------- */
   Routes.shop = { icon: 'bag', label: 'shop_an', perm: 'dashboard', view(main, param) {
     const sec = S_.some(x => x[0] === param) ? param : 'summary';
@@ -226,7 +240,9 @@
     main.append(h('div', { class: 'dash-h' }, h('div', null, h('h2', null, t('shop_an')), h('small', { class: 'muted' }, t('sa_sub')), stat), h('div', { class: 'dash-h-r' }, bar)), tabs, fbar, box);
     const cx = { f: {}, status: null, reload(force) { load(force); } }; let seq = 0, timer = 0;
     async function load(force) {
-      const my = ++seq, r = Range.resolve(); V.reset(); if (!box.childNodes.length || force) box.replaceChildren(skeleton());
+      const my = ++seq, r = Range.resolve(); V.reset();
+      if (EXT[sec]) { stat.textContent = ''; box.replaceChildren(skeleton()); try { if (my !== seq) return; if (sec === 'team') await extTeam(box); else await extAnX(sec, box, () => load(true)); } catch (e) { if (my === seq) box.replaceChildren(errorBox(e, () => load(true))); } return; }
+       if (!box.childNodes.length || force) box.replaceChildren(skeleton());
       const [d, status] = await Promise.all([api('shopAn', { section: sec, from: r.from, to: r.to, f: Object.assign({}, cx.f, sec === 'health' ? {} : Filt.f) }).catch(e => ({ _err: e })), api('saStatus').catch(() => null)]);
       if (my !== seq || !document.body.contains(box)) return; cx.status = status;
       stat.textContent = status && status.rows ? (dlab(status.from) + ' → ' + dlab(status.to) + ' · ' + nf(status.rows) + ' ' + t('sa_rows')) + (status.running ? ' · ' + t('sa_running') : '') : '';
