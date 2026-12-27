@@ -89,32 +89,8 @@ function barChart(data, key, label) {   // data: [{d, ...}]
   if (data.length) { const a = mk('text', { x: p, y: H + 14, class: 'lbl' }), b = mk('text', { x: W - p, y: H + 14, class: 'lbl', 'text-anchor': 'end' }); a.textContent = data[0].d.slice(5); b.textContent = data[data.length - 1].d.slice(5); svg.append(a, b); }
   return svg;
 }
-Routes.analytics = { icon: 'chart', label: 'analytics', perm: 'dashboard', view(main, tab) {
-  const rng = Number(store.get('an:days', 30)) || 30;
-  const tabs = h('div', { class: 'seg tabs' }, [['', 'an_ov'], ['items', 'an_items'], ['team', 'an_team'], ['onhand', 'an_oh'], ['shopify', 'an_sh'], ['shipping', 'an_ship']].map(x => h('a', { class: (tab || '') === x[0] ? 'on' : '', href: '#/analytics' + (x[0] ? '/' + x[0] : '') }, t(x[1]))));
-  const days = h('div', { class: 'seg' }, [7, 30, 90].map(n => h('button', { class: n === rng ? 'on' : '', onclick: () => { store.set('an:days', n); Shell.render(); } }, t('an_d' + n))));
-  const box = h('div'); main.append(pageHead(t('analytics')), tabs, h('div', { class: 'row' }, days, h('span')), box);
-  (async function load() {
-    box.replaceChildren(spinner());
-    try {
-      if (tab === 'onhand' || tab === 'shopify' || tab === 'shipping') return await AnX(tab, box, rng, load);
-      const a = await api('analytics', { days: rng }); box.replaceChildren();
-      const kpi = (l, v, s) => h('div', { class: 'kpi' }, h('small', { class: 'muted' }, l), h('b', null, v), s ? h('small', { class: 'muted' }, s) : null);
-      if (!tab) {
-        if (!a.totals.orders) return box.append(h('div', { class: 'card empty' }, h('b', null, t('an_none'))));
-        box.append(h('div', { class: 'kpis' }, kpi(t('an_orders'), fmt(a.totals.orders)), kpi(t('an_sales'), fmt(a.totals.sales), t('egp')), kpi(t('an_avg'), fmt(a.totals.avgOrder), t('egp')), kpi(t('an_cancel'), a.totals.cancelRate + '%')),
-          h('h4', { class: 'sec-h' }, t('an_trend')), h('div', { class: 'card' }, barChart(a.daily, 'orders', t('an_trend'))),
-          h('h4', { class: 'sec-h' }, t('an_sales_trend')), h('div', { class: 'card' }, barChart(a.daily, 'sales', t('an_sales_trend'))),
-          a.stock && a.stock.pieces ? h('p', { class: 'muted small' }, t('an_stock') + ': ' + fmt(a.stock.pieces) + ' ' + t('an_pcs')) : null);
-      } else if (tab === 'items') {
-        box.append(h('h4', { class: 'sec-h' }, t('an_top')), a.top.length ? h('div', { class: 'card' }, a.top.map(x => h('div', { class: 'shp' }, h('span', null, x.title || x.sku), h('b', null, fmt(x.qty)), h('small', { class: 'ltr' }, x.sku || '')))) : h('div', { class: 'card empty' }, h('b', null, t('an_none'))));
-      } else {
-        box.append(h('h4', { class: 'sec-h' }, t('an_pick')), a.picking.length ? h('div', { class: 'card' }, barChart(a.picking, 'pieces', t('an_pick'))) : h('div', { class: 'card empty' }, h('b', null, t('an_none'))),
-          h('h4', { class: 'sec-h' }, t('an_people')), a.people.length ? h('div', { class: 'card' }, a.people.map(x => h('div', { class: 'shp' }, h('b', null, x.user), h('span', null, fmt(x.pieces) + ' ' + t('an_pcs')), h('small', null, fmt(x.orders) + ' ' + t('an_ord'))))) : null);
-      }
-    } catch (e) { box.replaceChildren(errorBox(e, load)); }
-  })();
-} };
+/* التحليلات القديمة اتنقلت كلها لتحليلات المتجر (الفريق، On Hand، كتالوج Shopify، الشحن) */
+Routes.analytics = { icon: 'chart', label: 'analytics', perm: 'dashboard', nav: false, view(main, tab) { const m = { team: 'team', onhand: 'onhand', shopify: 'catalog', shipping: 'shipping', items: 'products' }; location.replace('#/shop' + (m[tab] ? '/' + m[tab] : '')); } };
 
 /* شريط وضع الطوارئ + استئناف الإرسال عند فتح التطبيق */
 (function () { const bar = document.createElement('div'); bar.id = 'deg-bar'; bar.setAttribute('role', 'status'); document.body.append(bar); Outbox.banner(); if (Outbox.items.length) Outbox.kick(3000); window.addEventListener('online', () => Outbox.kick(500)); })();

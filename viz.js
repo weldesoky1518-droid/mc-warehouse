@@ -2,9 +2,9 @@
    كل شارت بيسمع للتاني: الوقوف على يوم في شارت بيعلّم نفس اليوم في باقي الشارتس. */
 const Viz = (() => {
   const NS = 'http://www.w3.org/2000/svg';
-  const C = { pet: '#0B4F5C', pet2: '#1D6573', pet3: '#5FA8B3', amb: '#F2A33A', red: '#A8322B', mist: '#9CC6CC', grid: '#E1E1DC', mut: '#6A6E75', ink: '#1C1F24' };
-  const PAL = [C.pet, C.amb, C.pet3, C.red, '#9AA0A6', '#D9D9D4'];
-  const sv = (tag, attrs, ...kids) => { const e = document.createElementNS(NS, tag); for (const k in (attrs || {})) if (attrs[k] !== null && attrs[k] !== undefined) e.setAttribute(k, attrs[k]); kids.flat().forEach(c => c && e.append(c)); return e; };
+  const C = { pet: 'var(--v-pet)', pet2: 'var(--v-pet2)', pet3: 'var(--v-pet3)', amb: 'var(--v-amb)', red: 'var(--v-red)', mist: 'var(--v-mist)', grid: 'var(--v-grid)', mut: 'var(--v-mut)', ink: 'var(--v-ink)' };
+  const PAL = [C.pet, C.amb, C.pet3, C.red, 'var(--v-g1)', 'var(--v-g2)'];
+  const sv = (tag, attrs, ...kids) => { const e = document.createElementNS(NS, tag); for (const k in (attrs || {})) { const v = attrs[k]; if (v === null || v === undefined) continue; if (typeof v === 'string' && v.startsWith('var(')) e.style.setProperty(k, v); else if (k === 'style' && typeof v === 'string') e.style.cssText += ';' + v; else e.setAttribute(k, v); } kids.flat().forEach(c => c && e.append(c)); return e; };
   const txt = (x, y, s, o) => { const e = sv('text', Object.assign({ x, y, 'font-size': 11, fill: C.mut }, o || {})); e.textContent = s; return e; };
   const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
   const nf = n => (n === null || n === undefined || isNaN(n)) ? '—' : (typeof fmt === 'function' ? fmt(Math.round(n * 10) / 10) : String(n));
@@ -107,28 +107,29 @@ const Viz = (() => {
   function donut(o) {
     const parts = o.parts.filter(p => p.n > 0), total = o.total || parts.reduce((s, p) => s + p.n, 0), S = 200, r = 74, c = 2 * Math.PI * r, wrap = h('div', { class: 'viz-dn' });
     const g = sv('svg', { viewBox: `0 0 ${S} ${S}`, class: 'viz-donut', role: 'img', 'aria-label': o.label || '' });
-    g.append(sv('circle', { cx: S / 2, cy: S / 2, r, fill: 'none', stroke: '#EEEEEA', 'stroke-width': 26 }));
+    g.append(sv('circle', { cx: S / 2, cy: S / 2, r, fill: 'none', stroke: 'var(--v-track)', 'stroke-width': 26 }));
     const big = sv('text', { x: S / 2, y: S / 2 + 6, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 600, fill: C.ink }), cap = sv('text', { x: S / 2, y: S / 2 + 26, 'text-anchor': 'middle', 'font-size': 12, fill: C.mut });
     const rest = () => { big.textContent = nf(total); cap.textContent = o.unit || ''; };
-    let off = 0; const arcs = [], items = [];
+    let off = 0; const arcs = [], items = [], hasSel = o.sel !== undefined && o.sel !== null && o.sel !== '';
+    const base = () => { arcs.forEach((x, k) => { x.style.opacity = hasSel && parts[k].l !== o.sel ? .3 : 1; x.setAttribute('stroke-width', hasSel && parts[k].l === o.sel ? 30 : 26); }); items.forEach((x, k) => x.classList.toggle('on', hasSel && parts[k].l === o.sel)); };
     parts.forEach((p, i) => {
       const len = p.n / total * c, gap = parts.length > 1 ? 3 : 0, col = p.c || PAL[i % PAL.length];
       const a = sv('circle', { cx: S / 2, cy: S / 2, r, fill: 'none', stroke: col, 'stroke-width': 26, 'stroke-dasharray': `${Math.max(len - gap, .5)} ${c}`, 'stroke-dashoffset': -off, transform: `rotate(-90 ${S / 2} ${S / 2})`, style: 'cursor:pointer;transition:opacity .2s,stroke-width .2s', tabindex: 0, role: 'button', 'aria-label': p.l + ' ' + p.n });
       off += len; arcs.push(a);
       const li = h('li', { class: 'viz-dl-i', tabindex: 0 }, sw(col), h('span', null, p.l), h('b', null, nf(p.n)), h('small', null, Math.round(p.n / total * 100) + '%')); items.push(li);
       const on = () => { arcs.forEach((x, k) => { x.style.opacity = k === i ? 1 : .3; x.setAttribute('stroke-width', k === i ? 30 : 26); }); items.forEach((x, k) => x.classList.toggle('on', k === i)); big.textContent = Math.round(p.n / total * 100) + '%'; cap.textContent = p.l; };
-      const offf = () => { arcs.forEach(x => { x.style.opacity = 1; x.setAttribute('stroke-width', 26); }); items.forEach(x => x.classList.remove('on')); rest(); };
+      const offf = () => { base(); rest(); };
       [a, li].forEach(e => { e.addEventListener('pointerenter', on); e.addEventListener('pointerleave', offf); e.addEventListener('focus', on); e.addEventListener('blur', offf); e.addEventListener('click', () => o.onPick && o.onPick(p)); });
       g.append(a);
     });
-    rest(); g.append(big, cap);
+    base(); rest(); g.append(big, cap);
     return wrap.appendChild(g) && wrap.append(h('ul', { class: 'viz-dl' }, items)), wrap;
   }
 
   /* ---- خريطة حرارية: يوم × ساعة ---- */
   function heat(o) {
     const m = new Map((o.data || []).map(d => [d.w + ':' + d.h, d.n])), mx = Math.max.apply(null, (o.data || []).map(d => d.n).concat([1])), days = o.days || ['', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'];
-    const rows = [1, 2, 3, 4, 5, 6, 7].map(w => h('div', { class: 'viz-hm-r' }, h('span', { class: 'viz-hm-l' }, days[w]), h('div', { class: 'viz-hm-c' }, Array.from({ length: 24 }, (_, hr) => { const n = m.get(w + ':' + hr) || 0; return h('i', { style: { background: n ? `rgba(11,79,92,${.12 + .88 * n / mx})` : '#F1F1EE' }, onpointermove: ev => showTip(ev, [h('b', null, days[w] + ' · ' + hr + ':00'), h('div', null, nf(n) + ' ' + (o.unit || ''))]), onpointerleave: hideTip }); }))));
+    const rows = [1, 2, 3, 4, 5, 6, 7].map(w => h('div', { class: 'viz-hm-r' }, h('span', { class: 'viz-hm-l' }, days[w]), h('div', { class: 'viz-hm-c' }, Array.from({ length: 24 }, (_, hr) => { const n = m.get(w + ':' + hr) || 0; return h('i', { style: { background: n ? `color-mix(in srgb, var(--v-pet) ${Math.round(14 + 86 * n / mx)}%, var(--v-track))` : 'var(--v-track)' }, onpointermove: ev => showTip(ev, [h('b', null, days[w] + ' · ' + hr + ':00'), h('div', null, nf(n) + ' ' + (o.unit || ''))]), onpointerleave: hideTip }); }))));
     return h('div', { class: 'viz-hm' }, rows, h('div', { class: 'viz-hm-x' }, [0, 6, 12, 18, 23].map(x => h('span', { style: { insetInlineStart: x / 23 * 100 + '%' } }, x + ':00'))));
   }
 
