@@ -61,6 +61,28 @@
     return wrap;
   }
 
+  /* ---------- الفلتر المتقاطع: ضغطة على أي عنصر في أي رسم بتفلتر الصفحة كلها ---------- */
+  const FL = { prov: 'المحافظة', chan: 'القناة', pay: 'الدفع', product: 'المنتج', size: 'المقاس', code: 'كود الخصم', reason: 'سبب الإلغاء' };
+  const Filt = {
+    f: {}, subs: new Set(),
+    on() { return Object.keys(this.f).length > 0; },
+    toggle(k, v) { if (v === undefined || v === null || v === '') return; const n = Object.assign({}, this.f); if (n[k] === String(v)) delete n[k]; else n[k] = String(v); this.f = n; this.subs.forEach(x => x()); },
+    drop(k) { const n = Object.assign({}, this.f); delete n[k]; this.f = n; this.subs.forEach(x => x()); },
+    clear() { if (!this.on()) return; this.f = {}; this.subs.forEach(x => x()); }
+  };
+  function filterBar(sec) {
+    const wrap = h('div', { class: 'sa-fb', role: 'region', 'aria-label': 'الفلاتر' });
+    const paint = () => {
+      const ks = Object.keys(Filt.f); wrap.hidden = false;
+      if (!ks.length) { wrap.className = 'sa-fb idle'; wrap.replaceChildren(icon('chart', 14), h('span', null, 'اضغط على أي عنصر في الرسوم (محافظة، منتج، قناة…) وكل أرقام الصفحة هتتفلتر عليه')); return; }
+      wrap.className = 'sa-fb';
+      const note_ = sec === 'customers' || sec === 'health' ? h('small', { class: 'muted' }, sec === 'customers' ? 'العملاء محسوبين على كل الأوردرات ومش بيتفلتروا' : 'صحة البيانات مش بتتفلتر') : null;
+      wrap.replaceChildren(h('b', null, 'فلاتر شغّالة:'), ...ks.map(k => h('button', { type: 'button', class: 'sa-chip', title: 'شيل الفلتر', onclick: () => Filt.drop(k) }, h('small', null, FL[k] || k), h('span', null, Filt.f[k]), h('i', { 'aria-hidden': 'true' }, '×'))),
+        h('button', { type: 'button', class: 'btn small', onclick: () => Filt.clear() }, 'مسح الكل'), note_);
+    };
+    paint(); Filt.subs.add(paint); wrap._off = () => Filt.subs.delete(paint); return wrap;
+  }
+
   /* ---------- مكوّنات صغيرة ---------- */
   const card = (title, body, cls, head) => h('section', { class: 'dh-card sa-card ' + (cls || '') }, h('div', { class: 'dh-ch' }, h('b', null, title), head || null), body);
   const skeleton = () => h('div', { class: 'sa-sk' }, h('div', { class: 'sa-sk-r' }, [1, 2, 3, 4].map(() => h('i'))), h('div', { class: 'sa-sk-b' }, h('i'), h('i')));
@@ -96,10 +118,10 @@
     kp(); tr();
     out.push(d.flags.length ? card(t('sa_flags'), h('ul', { class: 'dh-al' }, d.flags.map(f => h('li', null, h('span', null, h('i', { class: 'sw ' + (f.tone === 'bad' ? 'bad' : 'warn') }), h('span', null, t('sa_f_' + f.k, { v: nf(f.v), p: nf(f.p) })))))), 'full sa-flags') : null);
     out.push(h('div', { class: 'sa-kk' }, tiles));
-    const ful = d.fulfil, fparts = [{ l: t('sa_ful_ship'), n: ful.shipped || 0, c: C.pet }, { l: t('sa_ful_open'), n: ful.open || 0, c: C.amb }, { l: t('sa_ful_other'), n: ful.other || 0, c: '#9AA0A6' }];
+    const ful = d.fulfil, fparts = [{ l: t('sa_ful_ship'), n: ful.shipped || 0, c: C.pet }, { l: t('sa_ful_open'), n: ful.open || 0, c: C.amb }, { l: t('sa_ful_other'), n: ful.other || 0, c: 'var(--v-g1)' }];
     out.push(h('div', { class: 'dh-grid sa-g' }, card(t('sa_trend'), trend, 'wide'), card(t('sa_ful'), V.donut({ parts: fparts, unit: t('sa_orders_u'), label: t('sa_ful') }), ''),
-      card(t('sa_top_p'), V.hbars({ rows: d.top, label: 'p', value: 'qty', vlabel: t('sa_qty'), extra: r => [h('div', null, t('sa_rev') + ' ' + egp(r.rev))], onPick: () => go('products') }), ''),
-      card(t('sa_top_geo'), V.hbars({ rows: d.prov, label: 'k', value: 'orders', vlabel: t('sa_ords'), extra: r => [h('div', null, t('sa_net') + ' ' + egp(r.net))], onPick: r => { store.set('sa:prov', r.k); go('geo'); } }), 'wide')));
+      card(t('sa_top_p'), V.hbars({ rows: d.top, label: 'p', value: 'qty', vlabel: t('sa_qty'), extra: r => [h('div', null, t('sa_rev') + ' ' + egp(r.rev))], sel: Filt.f.product, onPick: r => Filt.toggle('product', r.p) }), ''),
+      card(t('sa_top_geo'), V.hbars({ rows: d.prov, label: 'k', value: 'orders', vlabel: t('sa_ords'), extra: r => [h('div', null, t('sa_net') + ' ' + egp(r.net))], sel: Filt.f.prov, onPick: r => Filt.toggle('prov', r.k) }), 'wide')));
     const cats = S_.slice(1).map(([key, ic]) => { let fig = null; if (key === 'sales') fig = egp(k.net) + ' ' + t('egp'); else if (key === 'products' && d.top[0]) fig = d.top[0].p; else if (key === 'geo' && d.prov[0]) fig = d.prov[0].k; else if (key === 'fulfil' && k.avgHrs !== null) fig = nf(k.avgHrs) + ' ' + t('sa_hours'); else if (key === 'returns') fig = pc(k.cancelRate) + ' ' + t('sa_k_cancel');
       return h('a', { class: 'sa-cat', href: '#/shop/' + key }, h('span', { class: 'sa-cat-i' }, icon(ic, 22)), h('b', null, t('sa_' + key)), h('small', null, t('sa_d_' + key)), fig ? h('em', null, fig) : null, h('span', { class: 'sa-cat-go' }, t('sa_open'))); });
     out.push(h('h3', { class: 'sa-h3' }, t('sa_cats')), h('div', { class: 'sa-cats' }, cats));
@@ -121,10 +143,10 @@
   };
 
   P.products = (d, cx) => {
-    let sel = null, szSel = null; const tb = V.table({ name: 'products', rows: d.top, rowKey: 'p', pageSize: 10, sel, onRow: r => { sel = sel === r.p ? null : r.p; tb.update(d.top, sel); drawBars(); if (sel && window.Drawer) Drawer.open(r.p, [h('div', null, [[t('sa_qty'), nf(r.qty)], [t('sa_rev'), egp(r.rev) + ' ' + t('egp')], [t('sa_ords'), nf(r.orders)], [t('sa_price'), egp(r.price) + ' ' + t('egp')], [t('sa_pareto'), pc(d.totals.rev ? Math.round(r.rev / d.totals.rev * 1000) / 10 : 0)]].map(([a, b]) => h('div', { class: 'xdr-kv' }, h('span', { class: 'muted' }, a), h('b', null, b))))]); },
+    const sel = Filt.f.product || null; const tb = V.table({ name: 'products', rows: d.top, rowKey: 'p', pageSize: 10, sel, onRow: r => { Filt.toggle('product', r.p); if (window.Drawer && Filt.f.product) Drawer.open(r.p, [h('div', null, [[t('sa_qty'), nf(r.qty)], [t('sa_rev'), egp(r.rev) + ' ' + t('egp')], [t('sa_ords'), nf(r.orders)], [t('sa_price'), egp(r.price) + ' ' + t('egp')], [t('sa_pareto'), pc(d.totals.rev ? Math.round(r.rev / d.totals.rev * 1000) / 10 : 0)]].map(([a, b]) => h('div', { class: 'xdr-kv' }, h('span', { class: 'muted' }, a), h('b', null, b))))]); },
       cols: [{ k: 'p', label: t('sa_prod') }, { k: 'qty', label: t('sa_qty'), num: 1, f: nf }, { k: 'rev', label: t('sa_rev'), num: 1, f: egp }, { k: 'orders', label: t('sa_ords'), num: 1, f: nf }, { k: 'price', label: t('sa_price'), num: 1, f: egp }] });
-    const bx = h('div'), szb = h('div'); const drawBars = () => bx.replaceChildren(V.hbars({ rows: d.top.slice(0, 10).slice().sort((a, b) => b.rev - a.rev), label: 'p', value: 'rev', fmt: egp, vlabel: t('sa_rev'), sel, onPick: r => { sel = sel === r.p ? null : r.p; tb.update(d.top, sel); drawBars(); } }));
-    drawBars(); szb.replaceChildren(V.donut({ parts: d.sizes.slice(0, 8).map(s => ({ l: s.k, n: s.qty })), unit: t('sa_pcs'), label: t('sa_size') }));
+    const bx = h('div'), szb = h('div'); const drawBars = () => bx.replaceChildren(V.hbars({ rows: d.top.slice(0, 10).slice().sort((a, b) => b.rev - a.rev), label: 'p', value: 'rev', fmt: egp, vlabel: t('sa_rev'), sel, onPick: r => Filt.toggle('product', r.p) }));
+    drawBars(); szb.replaceChildren(V.donut({ parts: d.sizes.slice(0, 8).map(s => ({ l: s.k, n: s.qty })), unit: t('sa_pcs'), label: t('sa_size'), sel: Filt.f.size, onPick: p => Filt.toggle('size', p.l) }));
     const search = h('input', { class: 'inp sm', type: 'search', placeholder: t('search_n'), value: cx.f.q || '', 'aria-label': t('search_n'), onchange: e => { cx.f.q = e.target.value.trim(); cx.reload(); } });
     const pr = d.pareto.map(x => ({ lbl: String(x.i), i: x.i, share: x.share }));
     const t3 = d.top3.length ? V.line({ rows: d.top3[0].series.map((r, i) => { const o = { d: r.d }; d.top3.forEach((p, k) => { o['p' + k] = p.series[i].q; }); return o; }), series: d.top3.map((p, k) => ({ key: 'p' + k, label: p.p, color: [C.pet, C.amb, C.pet3][k] })) }) : h('div', { class: 'viz-empty' }, t('sa_nodata'));
@@ -141,9 +163,9 @@
 
   P.geo = (d, cx) => {
     if (!d.hasGeo) return note(t('sa_no_geo'), 'warn');
-    let sel = cx.f.prov || store.get('sa:prov', null) || null; if (sel && !d.provNames.includes(sel)) sel = null; if (sel && !cx.f.prov) { cx.f.prov = sel; cx.reload(); return h('div'); }
+    const sel = Filt.f.prov || null;
     const tb = V.table({ name: 'governorates', rows: d.prov, rowKey: 'k', sel, pageSize: 12, onRow: r => pick(r.k), cols: [{ k: 'k', label: t('sa_prov') }, { k: 'orders', label: t('sa_ords'), num: 1, f: nf }, { k: 'net', label: t('sa_net'), num: 1, f: egp }, { k: 'aov', label: t('sa_aov'), num: 1, f: egp }, { k: 'cancelRate', label: t('sa_canc') + ' %', num: 1, f: pc, cls: r => r.cancelRate > 15 ? 'bad' : '' }, { k: 'hrs', label: t('sa_hrs'), num: 1, f: v => v === null ? '—' : nf(v) }, { k: 'delivered', label: t('sa_deliv'), num: 1, f: nf }, { k: 'returned', label: t('sa_retd'), num: 1, f: nf }, { k: 'returnRate', label: t('sa_retr'), num: 1, f: pc, cls: r => r.returnRate > 20 ? 'bad' : '' }] });
-    function pick(k) { cx.f.prov = cx.f.prov === k ? '' : k; store.set('sa:prov', cx.f.prov || null); cx.reload(); }
+    function pick(k) { Filt.toggle('prov', k); }
     const withRet = d.prov.filter(r => r.delivered + r.returned >= 5).sort((a, b) => b.returnRate - a.returnRate).slice(0, 8);
     return [kpiRow([tile({ label: t('sa_prov'), value: d.prov.length }), tile({ label: t('sa_top_geo'), value: d.prov[0] ? d.prov[0].orders : 0, sub: d.prov[0] ? d.prov[0].k : '' }), tile({ label: t('sa_k_net'), value: d.prov.reduce((s, r) => s + r.net, 0), fmt: egp, sub: t('egp') })]),
       h('div', { class: 'dh-grid sa-g' }, card(t('sa_top_geo'), V.hbars({ rows: d.prov.slice(0, 12), label: 'k', value: 'orders', vlabel: t('sa_ords'), sel, onPick: r => pick(r.k), extra: r => [h('div', null, t('sa_net') + ' ' + egp(r.net)), h('div', null, t('sa_canc') + ' ' + pc(r.cancelRate))] }), 'wide'),
@@ -161,7 +183,7 @@
   P.returns = (d, cx) => {
     const k = d.kpis, rr = d.reasons.map(r => ({ l: r.k, n: r.n })), mo = d.monthly.map(r => ({ ...r, lbl: r.m.slice(5) + '/' + r.m.slice(2, 4) })), cs = d.courierStatus.map(r => ({ l: r.k, n: r.n }));
     return [kpiRow([tile({ label: t('sa_k_cancel'), value: k.cancelRate, fmt: pc, sub: nf(k.canc) + ' / ' + nf(k.orders), tone: k.cancelRate > 15 ? 'bad' : '' }), tile({ label: t('sa_k_refund'), value: k.refundRate, fmt: pc, tone: k.refundRate > 15 ? 'bad' : '' }), tile({ label: t('sa_refd'), value: k.refunded, fmt: egp, sub: t('egp') })]),
-      h('div', { class: 'dh-grid sa-g' }, card(t('sa_cancd'), V.line({ rows: d.cancDaily, series: [{ key: 'canc', label: t('sa_canc_l'), color: C.red, area: true }] }), 'wide'), card(t('sa_reasons'), V.donut({ parts: rr, unit: t('sa_canc') }), ''),
+      h('div', { class: 'dh-grid sa-g' }, card(t('sa_cancd'), V.line({ rows: d.cancDaily, series: [{ key: 'canc', label: t('sa_canc_l'), color: C.red, area: true }] }), 'wide'), card(t('sa_reasons'), V.donut({ parts: rr, unit: t('sa_canc'), sel: Filt.f.reason, onPick: p => Filt.toggle('reason', p.l) }), ''),
         card(t('sa_refd'), V.bars({ rows: d.refundsDaily.map(r => ({ ...r, lbl: r.d.slice(5).replace('-', '/') })), x: 'd', series: [{ key: 'amount', label: t('sa_refd'), color: C.amb, fmt: egp }] }), 'wide'), card(t('sa_cs'), V.donut({ parts: cs, unit: t('sa_deliv') }), ''),
         card(t('sa_rates'), [legend([[C.red, t('sa_rate_c')], [C.amb, t('sa_rate_r')]]), V.line({ rows: mo, x: 'lbl', series: [{ key: 'cancelRate', label: t('sa_rate_c'), color: C.red, fmt: pc }, { key: 'refundRate', label: t('sa_rate_r'), color: C.amb, fmt: pc }], link: false })], 'wide'), card(t('sa_cr'), V.hbars({ rows: d.courierReasons, label: 'k', value: 'n', color: C.red }), ''))];
   };
@@ -169,16 +191,16 @@
   P.channels = (d, cx) => {
     const ch = d.chan.map(r => ({ l: r.k, n: r.orders })), pay = d.pay.map(r => ({ l: r.k, n: r.orders })), tt = d.totals;
     return [kpiRow([tile({ label: t('sa_code_share'), value: tt.codeShare, fmt: pc, sub: nf(tt.withCode) + ' / ' + nf(tt.orders) }), tile({ label: t('sa_k_disc'), value: tt.disc, fmt: egp, sub: t('egp') })]),
-      h('div', { class: 'dh-grid sa-g' }, card(t('sa_chan'), V.donut({ parts: ch, unit: t('sa_orders_u') }), ''), card(t('sa_pay'), V.donut({ parts: pay, unit: t('sa_orders_u') }), ''), card(t('sa_cod_m'), V.line({ rows: d.codMonthly.map(r => ({ ...r, lbl: r.m.slice(5) + '/' + r.m.slice(2, 4) })), x: 'lbl', series: [{ key: 'share', label: '%', color: C.pet, area: true, fmt: pc }], link: false }), ''),
-        card(t('sa_codes'), V.table({ name: 'codes', rows: d.codes, pageSize: 8, cols: [{ k: 'k', label: t('sa_codes') }, { k: 'uses', label: t('sa_uses'), num: 1, f: nf }, { k: 'disc', label: t('sa_disc'), num: 1, f: egp }, { k: 'net', label: t('sa_net'), num: 1, f: egp }] }), 'wide'),
-        card(t('sa_chan'), V.table({ name: 'channels', rows: d.chan, search: false, pageSize: 8, cols: [{ k: 'k', label: t('sa_chan') }, { k: 'orders', label: t('sa_ords'), num: 1, f: nf }, { k: 'net', label: t('sa_net'), num: 1, f: egp }, { k: 'aov', label: t('sa_aov'), num: 1, f: egp }] }), ''))];
+      h('div', { class: 'dh-grid sa-g' }, card(t('sa_chan'), V.donut({ parts: ch, unit: t('sa_orders_u'), sel: Filt.f.chan, onPick: p => Filt.toggle('chan', p.l) }), ''), card(t('sa_pay'), V.donut({ parts: pay, unit: t('sa_orders_u'), sel: Filt.f.pay, onPick: p => Filt.toggle('pay', p.l) }), ''), card(t('sa_cod_m'), V.line({ rows: d.codMonthly.map(r => ({ ...r, lbl: r.m.slice(5) + '/' + r.m.slice(2, 4) })), x: 'lbl', series: [{ key: 'share', label: '%', color: C.pet, area: true, fmt: pc }], link: false }), ''),
+        card(t('sa_codes'), V.table({ name: 'codes', rows: d.codes, rowKey: 'k', sel: Filt.f.code, onRow: r => Filt.toggle('code', r.k), pageSize: 8, cols: [{ k: 'k', label: t('sa_codes') }, { k: 'uses', label: t('sa_uses'), num: 1, f: nf }, { k: 'disc', label: t('sa_disc'), num: 1, f: egp }, { k: 'net', label: t('sa_net'), num: 1, f: egp }] }), 'wide'),
+        card(t('sa_chan'), V.table({ name: 'channels', rows: d.chan, rowKey: 'k', sel: Filt.f.chan, onRow: r => Filt.toggle('chan', r.k), search: false, pageSize: 8, cols: [{ k: 'k', label: t('sa_chan') }, { k: 'orders', label: t('sa_ords'), num: 1, f: nf }, { k: 'net', label: t('sa_net'), num: 1, f: egp }, { k: 'aov', label: t('sa_aov'), num: 1, f: egp }] }), ''))];
   };
 
   P.inventory = (d, cx) => {
     const s = d.stock, ck = d.checkouts, cols = [{ k: 'k', label: t('sa_sku') }, { k: 'p', label: t('sa_prod') }, { k: 'qty', label: t('sa_qty'), num: 1, f: nf }, { k: 'stock', label: t('sa_stock'), num: 1, f: v => v === null ? '—' : nf(v) }, { k: 'cover', label: t('sa_cover'), num: 1, f: v => v === null ? '—' : nf(v), cls: r => r.cover !== null && r.cover < 3 ? 'bad' : '' }];
     return [kpiRow([tile({ label: t('sa_stock_h'), value: s.pieces, sub: t('sa_pcs') }), tile({ label: t('sa_out'), value: d.outOfStock.length, tone: d.outOfStock.length ? 'bad' : '' }), tile({ label: t('sa_low'), value: d.lowCover.length, tone: d.lowCover.length ? 'bad' : '' }), tile({ label: t('sa_ck_lost'), value: ck.lost, fmt: egp, sub: ck.n ? t('sa_ck_n') + ' ' + nf(ck.n) : '' })]),
       h('div', { class: 'dh-grid sa-g' }, d.outOfStock.length ? card(t('sa_out'), V.table({ name: 'out-of-stock', rows: d.outOfStock, search: false, pageSize: 6, cols }), 'wide') : null, d.lowCover.length ? card(t('sa_low'), V.table({ name: 'low-cover', rows: d.lowCover, search: false, pageSize: 6, cols }), 'wide') : null,
-        card(t('sa_best'), V.table({ name: 'best-sellers', rows: d.best, pageSize: 8, cols }), 'full'),
+        card(t('sa_best'), V.table({ name: 'best-sellers', rows: d.best, rowKey: 'p', sel: Filt.f.product, onRow: r => Filt.toggle('product', r.p), pageSize: 8, cols }), 'full'),
         card(t('sa_ck'), d.checkoutsMonthly.length ? [legend([[C.pet, t('sa_ck_n')], [C.amb, t('sa_ck_rec')]]), V.bars({ rows: d.checkoutsMonthly.map(r => ({ ...r, lbl: r.m.slice(5) + '/' + r.m.slice(2, 4) })), x: 'm', series: [{ key: 'n', label: t('sa_ck_n'), color: C.pet }, { key: 'rec', label: t('sa_ck_rec'), color: C.amb }] })] : h('div', { class: 'viz-empty' }, t('sa_ck_none')), 'full'))];
   };
 
@@ -199,13 +221,13 @@
   /* ---------- الراوت ---------- */
   Routes.shop = { icon: 'bag', label: 'shop_an', perm: 'dashboard', view(main, param) {
     const sec = S_.some(x => x[0] === param) ? param : 'summary';
-    V.reset(); const bar = rangeBar(), box = h('div', { class: 'sa-box' }), stat = h('small', { class: 'muted sa-stat' });
+    V.reset(); const bar = rangeBar(), fbar = filterBar(sec), box = h('div', { class: 'sa-box' }), stat = h('small', { class: 'muted sa-stat' });
     const tabs = h('nav', { class: 'sa-tabs', 'aria-label': t('shop_an') }, S_.map(([k, ic]) => h('a', { href: '#/shop' + (k === 'summary' ? '' : '/' + k), class: 'sa-tab' + (k === sec ? ' on' : ''), 'aria-current': k === sec ? 'page' : null }, icon(ic, 18), h('span', null, t('sa_' + k)))));
-    main.append(h('div', { class: 'dash-h' }, h('div', null, h('h2', null, t('shop_an')), h('small', { class: 'muted' }, t('sa_sub')), stat), h('div', { class: 'dash-h-r' }, bar)), tabs, box);
+    main.append(h('div', { class: 'dash-h' }, h('div', null, h('h2', null, t('shop_an')), h('small', { class: 'muted' }, t('sa_sub')), stat), h('div', { class: 'dash-h-r' }, bar)), tabs, fbar, box);
     const cx = { f: {}, status: null, reload(force) { load(force); } }; let seq = 0, timer = 0;
     async function load(force) {
       const my = ++seq, r = Range.resolve(); V.reset(); if (!box.childNodes.length || force) box.replaceChildren(skeleton());
-      const [d, status] = await Promise.all([api('shopAn', { section: sec, from: r.from, to: r.to, f: cx.f }).catch(e => ({ _err: e })), api('saStatus').catch(() => null)]);
+      const [d, status] = await Promise.all([api('shopAn', { section: sec, from: r.from, to: r.to, f: Object.assign({}, cx.f, sec === 'health' ? {} : Filt.f) }).catch(e => ({ _err: e })), api('saStatus').catch(() => null)]);
       if (my !== seq || !document.body.contains(box)) return; cx.status = status;
       stat.textContent = status && status.rows ? (dlab(status.from) + ' → ' + dlab(status.to) + ' · ' + nf(status.rows) + ' ' + t('sa_rows')) + (status.running ? ' · ' + t('sa_running') : '') : '';
       if (d._err) return box.replaceChildren(errorBox(d._err, () => load(true)));
@@ -215,8 +237,8 @@
       const kids = (Array.isArray(out) ? out : [out]).flat().filter(Boolean); box.replaceChildren(...kids);
       if (status && status.running && !timer) timer = setInterval(() => { if (!document.body.contains(box)) { clearInterval(timer); return; } api('saStatus').then(s => { if (s && !s.running) { clearInterval(timer); timer = 0; load(); } }).catch(() => {}); }, 15000);
     }
-    const onRange = () => { cx.f = Object.assign({}, cx.f); load(); }; Range.subs.add(onRange); load(true);
-    return () => { seq++; Range.subs.delete(onRange); if (bar._off) bar._off(); if (timer) clearInterval(timer); V.reset(); };
+    const onRange = () => { cx.f = Object.assign({}, cx.f); load(); }; Range.subs.add(onRange); const onFilt = () => load(); Filt.subs.add(onFilt); load(true);
+    return () => { seq++; Range.subs.delete(onRange); Filt.subs.delete(onFilt); if (fbar._off) fbar._off(); if (bar._off) bar._off(); if (timer) clearInterval(timer); V.reset(); };
   } };
   window.SA_RANGE = Range;
 })();

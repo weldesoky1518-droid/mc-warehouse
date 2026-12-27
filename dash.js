@@ -6,8 +6,8 @@
     dh_pipe: 'الأوردرات المفتوحة', dh_p_ready: 'جاهز للتحضير', dh_p_short: 'ناقص', dh_p_held: 'موقوف حاليًا', dh_reorder: 'أصناف هتخلص قريب', dh_c_item: 'الصنف', dh_c_avail: 'المتاح', dh_c_cover: 'بيكفي', dh_day: 'يوم', dh_staff: 'أداء الفريق', dh_c_user: 'الموظف', dh_c_ord: 'أوردر', dh_c_pcs: 'قطعة', dh_c_ph: 'قطعة/ساعة',
     dh_att: 'محتاج انتباه', dh_a_short: 'أوردرات ناقصة', dh_a_noloc: 'أصناف بدون مكان', dh_a_exc: 'استثناءات مفتوحة', dh_a_put: 'مرتجعات محتاجة توزيع', dh_a_held: 'أوردرات موقوفة', dh_a_gap: 'أصناف فيها فرق', dh_none: 'مفيش حاجة دلوقتي', dh_nodata: 'مفيش بيانات للفترة دي', dh_all_clear: 'تمام — مفيش حاجة معلّقة' });
   const NS = 'http://www.w3.org/2000/svg';
-  const sv = (tag, attrs, ...kids) => { const e = document.createElementNS(NS, tag); for (const k in (attrs || {})) if (attrs[k] !== null && attrs[k] !== undefined) e.setAttribute(k, attrs[k]); kids.flat().forEach(c => c && e.append(c)); return e; };
-  const C = { pet: '#0B4F5C', pet2: '#1D6573', amb: '#F2A33A', red: '#A8322B', mist: '#9CC6CC', grid: '#E1E1DC', mut: '#6A6E75' };
+  const sv = (tag, attrs, ...kids) => { const e = document.createElementNS(NS, tag); for (const k in (attrs || {})) { const v = attrs[k]; if (v === null || v === undefined) continue; if (typeof v === 'string' && v.startsWith('var(')) e.style.setProperty(k, v); else if (k === 'style' && typeof v === 'string') e.style.cssText += ';' + v; else e.setAttribute(k, v); } kids.flat().forEach(c => c && e.append(c)); return e; };
+  const C = { pet: 'var(--v-pet)', pet2: 'var(--v-pet2)', amb: 'var(--v-amb)', red: 'var(--v-red)', mist: 'var(--v-mist)', grid: 'var(--v-grid)', mut: 'var(--v-mut)' };
   const sub = (k, n) => t(k, { n: fmt(n) });
 
   function lineChart(rows) {
@@ -20,8 +20,8 @@
     const step = Math.max(1, Math.ceil(rows.length / 7));
     rows.forEach((r, i) => { if (i % step && i !== rows.length - 1) return; const tx = sv('text', { x: x(i), y: H - 8, 'text-anchor': 'middle', 'font-size': 11, fill: C.mut }); tx.textContent = r.d.slice(5).replace('-', '/'); g.append(tx); });
     g.append(sv('path', { d: path(b), fill: 'none', stroke: C.amb, 'stroke-width': 2, 'stroke-dasharray': '2 5', 'stroke-linecap': 'round' }), sv('path', { d: path(a), fill: 'none', stroke: C.pet, 'stroke-width': 2.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
-    const lx = rows.length - 1; g.append(sv('circle', { cx: x(lx), cy: y(a[lx]), r: 4.5, fill: C.pet, stroke: '#fff', 'stroke-width': 2 }), sv('circle', { cx: x(lx), cy: y(b[lx]), r: 4.5, fill: C.amb, stroke: '#fff', 'stroke-width': 2 }));
-    const cross = sv('line', { y1: T, y2: T + ph, stroke: C.mut, 'stroke-width': 1, opacity: 0 }), d1 = sv('circle', { r: 4.5, fill: C.pet, stroke: '#fff', 'stroke-width': 2, opacity: 0 }), d2 = sv('circle', { r: 4.5, fill: C.amb, stroke: '#fff', 'stroke-width': 2, opacity: 0 });
+    const lx = rows.length - 1; g.append(sv('circle', { cx: x(lx), cy: y(a[lx]), r: 4.5, fill: C.pet, stroke: 'var(--v-ring)', 'stroke-width': 2 }), sv('circle', { cx: x(lx), cy: y(b[lx]), r: 4.5, fill: C.amb, stroke: 'var(--v-ring)', 'stroke-width': 2 }));
+    const cross = sv('line', { y1: T, y2: T + ph, stroke: C.mut, 'stroke-width': 1, opacity: 0 }), d1 = sv('circle', { r: 4.5, fill: C.pet, stroke: 'var(--v-ring)', 'stroke-width': 2, opacity: 0 }), d2 = sv('circle', { r: 4.5, fill: C.amb, stroke: 'var(--v-ring)', 'stroke-width': 2, opacity: 0 });
     g.append(cross, d1, d2);
     const tip = h('div', { class: 'dh-tip', hidden: true }), wrap = h('div', { class: 'dh-chart' }, g, tip);
     const move = ev => { const r = g.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * W; let i = Math.round((px - L) / (pw / Math.max(rows.length - 1, 1))); i = Math.max(0, Math.min(rows.length - 1, i));
@@ -34,10 +34,10 @@
 
   function donut(parts, total) {
     const S = 190, r = 70, c = 2 * Math.PI * r, g = sv('svg', { viewBox: `0 0 ${S} ${S}`, class: 'dh-donut', role: 'img', 'aria-label': t('dh_ship') });
-    g.append(sv('circle', { cx: S / 2, cy: S / 2, r, fill: 'none', stroke: '#EEEEEA', 'stroke-width': 26 }));
+    g.append(sv('circle', { cx: S / 2, cy: S / 2, r, fill: 'none', stroke: 'var(--v-track)', 'stroke-width': 26 }));
     let off = 0; parts.forEach(p => { if (!p.n) return; const len = p.n / total * c, gap = parts.filter(q => q.n).length > 1 ? 3 : 0;
       g.append(sv('circle', { cx: S / 2, cy: S / 2, r, fill: 'none', stroke: p.c, 'stroke-width': 26, 'stroke-dasharray': `${Math.max(len - gap, 0.5)} ${c}`, 'stroke-dashoffset': -off, transform: `rotate(-90 ${S / 2} ${S / 2})` })); off += len; });
-    const n1 = sv('text', { x: S / 2, y: S / 2 + 6, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 600, fill: '#1C1F24' }); n1.textContent = fmt(total);
+    const n1 = sv('text', { x: S / 2, y: S / 2 + 6, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 600, fill: 'var(--v-ink)' }); n1.textContent = fmt(total);
     const n2 = sv('text', { x: S / 2, y: S / 2 + 26, 'text-anchor': 'middle', 'font-size': 12, fill: C.mut }); n2.textContent = t('dh_ship_n'); g.append(n1, n2); return g;
   }
 
