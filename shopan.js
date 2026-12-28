@@ -19,9 +19,9 @@
     sa_cov: 'التغطية', sa_gap: 'فرق عن Raff', sa_q: 'جودة البيانات', sa_status: 'حالة السحب', sa_start: 'ابدأ سحب التاريخ', sa_stop: 'أوقف السحب', sa_run: 'شغّل دفعة دلوقتي', sa_from: 'من تاريخ', sa_writes: 'كتابات النهارده', sa_running: 'السحب شغال', sa_idle: 'السحب متوقف', sa_done: 'التاريخ اتسحب كله', sa_rows: 'أوردر مخزّن', sa_tier0: 'كل الحقول متاحة', sa_tier1: 'بدون العملاء (صلاحية ناقصة)', sa_tier2: 'بدون العملاء والعناوين (صلاحية ناقصة)',
     sa_empty_t: 'لسه ما اتسحبتش بيانات المتجر', sa_empty_d: 'ابدأ سحب تاريخ الأوردرات من Shopify مرة واحدة، وبعدها بيتحدّث لوحده. السحب بيتم على دفعات صغيرة عشان ما يأثرش على الشغل.', sa_empty_nopriv: 'اطلب من الأدمن يبدأ سحب البيانات.',
     sa_f_cancel_up: 'نسبة الإلغاء ارتفعت: {v}% (كانت {p}%)', sa_f_refund_high: 'نسبة الاسترداد عالية: {v}%', sa_f_ship_slow: 'متوسط وقت الشحن بطيء: {v} ساعة', sa_f_orders_down: 'الأوردرات قلّت: {v} (كانت {p})', sa_f_aov_down: 'متوسط الأوردر نزل: {v} (كان {p})', sa_f_none: 'مفيش ملاحظات في الفترة دي',
-    sa_team: 'الفريق والتحضير', sa_onhand: 'مخزون On Hand', sa_catalog: 'كتالوج Shopify', sa_shipping: 'شركات الشحن', sa_d_team: 'إنتاجية التحضير يوم بيوم وكل موظف', sa_d_onhand: 'رصيد المخزن حسب القسم والسيزون والمقاس واللون', sa_d_catalog: 'أصناف Shopify مقابل المخزن: صفر، من غير باركود، ناقص', sa_d_shipping: 'التسليم والمرتجع والتحصيل لكل شركة شحن والشحنات المتعطلة',
+    sa_verify: 'تأكيد الأوردرات', sa_d_verify: 'نسبة التأكيد ومقارنة المرتجع بين الأوردر المتأكد وغير المتأكد', sa_team: 'الفريق والتحضير', sa_onhand: 'مخزون On Hand', sa_catalog: 'كتالوج Shopify', sa_shipping: 'شركات الشحن', sa_d_team: 'إنتاجية التحضير يوم بيوم وكل موظف', sa_d_onhand: 'رصيد المخزن حسب القسم والسيزون والمقاس واللون', sa_d_catalog: 'أصناف Shopify مقابل المخزن: صفر، من غير باركود، ناقص', sa_d_shipping: 'التسليم والمرتجع والتحصيل لكل شركة شحن والشحنات المتعطلة',
     sa_pick: 'القطع اللي اتحضّرت يوميًا', sa_people: 'إنتاجية الفريق', sa_pcs_u: 'قطعة', sa_ordn: 'أوردر', sa_nodata: 'مفيش بيانات', sa_err: 'مقدرناش نحمّل القسم' });
-  const S_ = [['summary', 'chart'], ['sales', 'bag'], ['products', 'cube'], ['customers', 'users'], ['geo', 'pin'], ['fulfil', 'truck'], ['returns', 'undo'], ['channels', 'tag'], ['inventory', 'inbox'], ['team', 'users'], ['onhand', 'cube'], ['catalog', 'tag'], ['shipping', 'truck'], ['health', 'gauge']];
+  const S_ = [['summary', 'chart'], ['sales', 'bag'], ['products', 'cube'], ['customers', 'users'], ['geo', 'pin'], ['fulfil', 'truck'], ['returns', 'undo'], ['channels', 'tag'], ['inventory', 'inbox'], ['verify', 'check'], ['team', 'users'], ['onhand', 'cube'], ['catalog', 'tag'], ['shipping', 'truck'], ['health', 'gauge']];
   const EXT = { team: 1, onhand: 1, catalog: 1, shipping: 1 }; // أقسام من الـAPI القديم (مش بتتفلتر بالفلتر المتقاطع)
   Object.assign(ICONS, { bag: 'M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0', cube: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5', pin: 'M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', tag: 'M3 12V4h8l10 10-8 8zM7.5 8h.01', gauge: 'M4 18a8 8 0 1 1 16 0M12 18l4-6' });
   const V = Viz, C = V.C, nf = V.nf, egp = n => nf(Math.round(Number(n) || 0)), pc = n => nf(n) + '%';
@@ -64,7 +64,7 @@
   }
 
   /* ---------- الفلتر المتقاطع: ضغطة على أي عنصر في أي رسم بتفلتر الصفحة كلها ---------- */
-  const FL = { prov: 'المحافظة', chan: 'القناة', pay: 'الدفع', product: 'المنتج', size: 'المقاس', code: 'كود الخصم', reason: 'سبب الإلغاء' };
+  const FL = { vs: 'حالة التأكيد', prov: 'المحافظة', chan: 'القناة', pay: 'الدفع', product: 'المنتج', size: 'المقاس', code: 'كود الخصم', reason: 'سبب الإلغاء' };
   const Filt = {
     f: {}, subs: new Set(),
     on() { return Object.keys(this.f).length > 0; },
@@ -204,6 +204,20 @@
       h('div', { class: 'dh-grid sa-g' }, d.outOfStock.length ? card(t('sa_out'), V.table({ name: 'out-of-stock', rows: d.outOfStock, search: false, pageSize: 6, cols }), 'wide') : null, d.lowCover.length ? card(t('sa_low'), V.table({ name: 'low-cover', rows: d.lowCover, search: false, pageSize: 6, cols }), 'wide') : null,
         card(t('sa_best'), V.table({ name: 'best-sellers', rows: d.best, rowKey: 'p', sel: Filt.f.product, onRow: r => Filt.toggle('product', r.p), pageSize: 8, cols }), 'full'),
         card(t('sa_ck'), d.checkoutsMonthly.length ? [legend([[C.pet, t('sa_ck_n')], [C.amb, t('sa_ck_rec')]]), V.bars({ rows: d.checkoutsMonthly.map(r => ({ ...r, lbl: r.m.slice(5) + '/' + r.m.slice(2, 4) })), x: 'm', series: [{ key: 'n', label: t('sa_ck_n'), color: C.pet }, { key: 'rec', label: t('sa_ck_rec'), color: C.amb }] })] : h('div', { class: 'viz-empty' }, t('sa_ck_none')), 'full'))];
+  };
+
+  P.verify = (d, cx) => {
+    if (!d.hasTags) return [note('مفيش تاجات تأكيد على الأوردرات في الفترة دي. السحب بياخد التاجات من Shopify، فلو Cartsaver شغال هتظهر بعد ما يخلص السحب.', 'warn')];
+    const v = d.insight, ratioBad = v.ratio && v.ratio >= 1.5 && v.enough, col = { 'متأكد': C.pet, 'ما ردّش': C.red, 'من غير تأكيد': C.amb, 'العميل لغى': C.mut };
+    const parts = d.status.map(r => ({ l: r.k, n: r.orders, c: col[r.k] }));
+    const head = !v.enough ? note('عدد الأوردرات المسلّمة/المرتجعة لسه قليل للمقارنة. الأرقام هتبقى أدق بعد ما السحب والشحن يكملوا.') : (ratioBad ? note('الأوردر غير المتأكد بيرجع ' + nf(v.ratio) + ' ضعف المتأكد (' + pc(v.bad.returnRate) + ' مقابل ' + pc(v.ok.returnRate) + '). فكّر في الاتصال بالعميل أو تأجيل الشحن لحد ما يتأكد.', 'bad') : note('مرتجع غير المتأكد (' + pc(v.bad.returnRate) + ') مقارب للمتأكد (' + pc(v.ok.returnRate) + ').'));
+    return [kpiRow([tile({ label: 'نسبة المتأكد', value: v.confirmedShare, fmt: pc, sub: nf(v.ok.orders) + ' / ' + nf(d.total) }), tile({ label: 'ما ردّش خلال 60 دقيقة', value: v.timeoutShare, fmt: pc, tone: v.timeoutShare >= 8 ? 'bad' : '', sub: nf(v.noAns.orders) + ' ' + t('sa_orders_u') }),
+      tile({ label: 'مرتجع المتأكد', value: v.ok.returnRate, fmt: pc, sub: nf(v.ok.returned) + ' / ' + nf(v.ok.delivered + v.ok.returned) }), tile({ label: 'مرتجع غير المتأكد', value: v.bad.returnRate, fmt: pc, tone: ratioBad ? 'bad' : '', sub: nf(v.bad.returned) + ' / ' + nf(v.bad.delivered + v.bad.returned) }),
+      tile({ label: 'غير متأكد لسه ما اتشحنش', value: v.bad.open, tone: v.bad.open ? 'warn' : '', sub: t('sa_orders_u') })]), head,
+      h('div', { class: 'dh-grid sa-g' }, card('حالة التأكيد', V.donut({ parts, unit: t('sa_orders_u'), sel: Filt.f.vs, onPick: p => Filt.toggle('vs', p.l) }), ''),
+        card('نسبة التأكيد شهريًا', [legend([[C.pet, 'متأكد %'], [C.red, 'ما ردّش %']]), V.line({ rows: d.monthly.map(r => ({ ...r, lbl: r.m.slice(5) + '/' + r.m.slice(2, 4) })), x: 'lbl', series: [{ key: 'okShare', label: 'متأكد %', color: C.pet, area: true, fmt: pc }, { key: 'timeoutShare', label: 'ما ردّش %', color: C.red, fmt: pc }], link: false })], 'wide'),
+        card('المحافظات: نسبة المتأكد', d.prov.length ? V.hbars({ rows: d.prov.map(r => ({ k: r.k, v: r.okShare })), label: 'k', value: 'v', vlabel: 'متأكد %', sel: Filt.f.prov, onPick: r => Filt.toggle('prov', r.k) }) : h('div', { class: 'viz-empty' }, t('sa_nodata')), ''),
+        card('مقارنة الحالات', V.table({ name: 'verify', rows: d.status, rowKey: 'k', sel: Filt.f.vs, onRow: r => Filt.toggle('vs', r.k), search: false, pageSize: 6, cols: [{ k: 'k', label: 'الحالة' }, { k: 'orders', label: t('sa_ords'), num: 1, f: nf }, { k: 'share', label: 'النسبة', num: 1, f: pc }, { k: 'cancelRate', label: t('sa_k_cancel'), num: 1, f: pc }, { k: 'returnRate', label: 'مرتجع الكوريير', num: 1, f: pc }, { k: 'refundRate', label: 'استرداد', num: 1, f: pc }] }), 'wide')) ];
   };
 
   P.health = (d, cx) => {
