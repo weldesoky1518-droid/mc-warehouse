@@ -28,6 +28,44 @@ const App = { cfg: window.APP_CONFIG || {}, token: store.get('token', ''), exp: 
 App.apiUrl = store.get('api', '') || App.cfg.API_URL || '';
 const can = p => !!(App.user && App.user.perms.indexOf(p) >= 0);
 
+
+/* ---------- نسخة على الجهاز للاستعلام لما السيرفر أو قاعدة البيانات توقف ---------- */
+const Snap = {
+  data: null, busy: false,
+  _db() { return new Promise((ok, no) => { try { const r = indexedDB.open('mcw-snap', 1); r.onupgradeneeded = () => r.result.createObjectStore('s'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } }); },
+  async _get() { const db = await this._db(); return new Promise((ok, no) => { const q = db.transaction('s').objectStore('s').get('snap'); q.onsuccess = () => ok(q.result || null); q.onerror = () => no(q.error); }); },
+  async _put(v) { const db = await this._db(); return new Promise((ok, no) => { const tx = db.transaction('s', 'readwrite'); tx.objectStore('s').put(v, 'snap'); tx.oncomplete = () => ok(); tx.onerror = () => no(tx.error); }); },
+  async load() { if (!this.data) { try { this.data = await this._get(); } catch (e) { this.data = null; } } return this.data; },
+  /** تحديث من السيرفر (مرة كل 8 ساعات كحد أقصى، وبس لو السيرفر شغال) */
+  async sync(force) {
+    if (this.busy || !App.token || !(can('lookup') || can('picking'))) return;
+    const last = store.get('snapT', 0); if (!force && Date.now() - last < 8 * 3600000) return;
+    this.busy = true;
+    try { const d = await apiRaw('snapshot', {}, { timeout: 120000 }); await this._put(d); this.data = d; store.set('snapT', Date.now()); } catch (e) { /* مفيش مشكلة: هنحاول المرة الجاية */ } finally { this.busy = false; }
+  },
+  async lookup(q) {
+    const d = await this.load(); if (!d) return null;
+    const ql = String(q || '').trim().toLowerCase(); if (!ql) return null;
+    const mk = r => ({ upc: r[0], sku: r[1], title: r[2], location: r[3], location2: r[4], erp: r[5] });
+    let hits = d.p.filter(r => r[0] === ql || String(r[0]).replace(/^0+/, '') === ql.replace(/^0+/, ''));
+    const exact = hits.length > 0;
+    if (!hits.length) { const toks = ql.split(/\s+/).filter(Boolean).slice(0, 5); hits = d.p.filter(r => { const hay = (r[1] + ' ' + r[2] + ' ' + r[0]).toLowerCase(); return toks.every(x => hay.indexOf(x) >= 0); }).slice(0, 60); }
+    const out = { query: q, total: hits.length, matches: hits.slice(0, 25).map(mk), _local: d.t };
+    if (!hits.length) { out.notFound = true; return out; }
+    if (hits.length === 1 || exact) { const p = mk(hits[0]); const dem = d.k.filter(k => k[9] === p.upc).reduce((a, k) => a + k[5], 0); out.detail = Object.assign({ category: '', season: '', model: '', rule: '', shopify: null, inErp: 'Yes', inShopify: 'No', opening: 0, received: 0, sold: 0, returned: 0, adjust: 0, actual: p.erp, gapActualErp: null, erpShopify: null, returnsArea: 0, pendingDemand: dem, movements: [], hasOpening: false }, p); }
+    return out;
+  },
+  async picking(args) {
+    const d = await this.load(); if (!d) return null;
+    const q = String((args && args.q) || '').trim().toLowerCase(), loc = String((args && args.location) || '').trim().toLowerCase();
+    let rows = d.k.map(r => ({ k: r[12], done: false, date: r[1], cat: r[2], loc: r[3], loc2: r[4], qty: r[5], sku: r[6], cs: r[7], title: r[8], order: r[0], upc: r[9], flags: '', short: r[10], ready: !!r[11], cust: '', oid: '' }));
+    if (q) rows = rows.filter(r => (r.order + ' ' + r.sku + ' ' + r.title + ' ' + r.upc + ' ' + r.cs).toLowerCase().indexOf(q) >= 0);
+    if (loc) rows = rows.filter(r => String(r.loc).toLowerCase().indexOf(loc) === 0);
+    const ord = new Set(rows.map(r => r.order)), sh = new Set(rows.filter(r => !r.ready).map(r => r.order));
+    return { total: rows.length, offset: 0, orders: ord.size, shortOrders: sh.size, pieces: rows.reduce((a, r) => a + r.qty, 0), openPieces: rows.reduce((a, r) => a + r.qty, 0), days: [], categories: [], handle: '', rows: rows.slice(0, 600), _cached: d.t, _local: d.t };
+  }
+};
+
 /* ---------- API ---------- */
 class ApiError extends Error { constructor(code, msg) { super(msg); this.code = code; } }
 /* صندوق الصادر: عمليات متكررة الأمان بتتحفظ على الجهاز لو النت أو حد الكتابة وقف، وتتبعت لوحدها */
@@ -58,6 +96,10 @@ async function api(action, args, opts) {
     return d;
   }
   catch (e) {
+    if (e.code === 'NET' || e.code === 'DB_LIMIT') {
+      let loc = null; try { loc = action === 'lookup' ? await Snap.lookup(args && args.q) : action === 'pickingList' && !(args && args.offset) ? await Snap.picking(args) : null; } catch (x) { loc = null; }
+      if (loc) { Outbox.cachedAt = loc._local; Outbox.banner(e.code === 'DB_LIMIT'); return loc; }
+    }
     if ((e.code === 'NET' || e.code === 'DB_LIMIT') && READ_CACHE.includes(action) && !(args && args.offset)) {
       const c = store.get(rcKey(action, args), null);
       if (c && c.d) { Outbox.banner(e.code === 'DB_LIMIT'); Outbox.cachedAt = c.t; Outbox.banner(); return Object.assign({}, c.d, { _cached: c.t }); }
