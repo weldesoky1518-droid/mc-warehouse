@@ -103,6 +103,7 @@ function Login() {
 async function boot() {
   setLang(store.get('lang', 'ar'));
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-  if (App.token && App.user) { try { const me = await api('me'); App.user = me.user; store.set('user', me.user); App.lookerUrl = me.lookerUrl || ''; if (me.user.lang) setLang(me.user.lang); } catch (e) { if (e.code !== 'NET') { App.token = ''; } } }
+  if (App.token && App.user) { try { const me = await api('me'); App.user = me.user; store.set('user', me.user); App.lookerUrl = me.lookerUrl || ''; if (me.user.lang) setLang(me.user.lang); } catch (e) { if (e.code !== 'NET' && e.code !== 'DB_LIMIT') { App.token = ''; } } }
   Shell.render();
+  setTimeout(() => Snap.sync(), 4000);
 }
