@@ -6,20 +6,41 @@ const stTone = s => ({ OK: 'ok', OVER: 'warn', NOT_IN_LIST: 'bad', INVALID: 'bad
 Routes.receiving = { icon: 'inbox', label: 'receiving', perm: 'receiving', view(main, code) { return code ? receivingSession(main, code) : receivingCodes(main); } };
 
 function receivingCodes(main) {
-  const box = h('div'); main.append(pageHead(t('receiving'), h('button', { class: 'btn small', onclick: load }, icon('refresh', 16))), box);
+  const box = h('div'), prev = h('div'); let ALL = [], q = '';
+  const mini = (l, v, tone) => h('div', { class: 'mini ' + (tone || '') }, h('div', { class: 'mini-v' }, fmt(v)), h('div', { class: 'mini-l' }, l));
+  const inp = h('input', { class: 'inp', type: 'search', inputmode: 'numeric', placeholder: t('rc_search'), 'aria-label': t('rc_search'), oninput: e => { q = e.target.value.trim(); draw(); } });
+  main.append(pageHead(t('receiving'), h('button', { class: 'btn small', onclick: load }, icon('refresh', 16))), h('div', { class: 'card' }, inp), prev, box);
+  let pv = 0;
+  async function preview(code) {
+    const my = ++pv; prev.replaceChildren(h('div', { class: 'card' }, spinner()));
+    try {
+      const d = await api('receivingOpen', { code }); if (my !== pv) return;
+      const rows = Object.keys(d.exp).map(b => ({ b, e: d.exp[b][0], desc: d.exp[b][1], loc: d.loc[b] || '', c: d.counts[b] || 0 })).sort((x, y) => String(x.desc).localeCompare(String(y.desc)));
+      const tt = d.totals;
+      prev.replaceChildren(h('div', { class: 'card' }, h('div', { class: 'code-h' }, h('h3', { class: 'ltr' }, code), badge(d.approved ? t('rc_approved') : t('rc_open'), d.approved ? 'ok' : 'brand')),
+        h('div', { class: 'row3' }, mini(t('rc_expected'), tt.expected), mini(t('rc_scanned'), tt.scanned), mini(t('rc_missing'), tt.short, tt.short ? 'bad' : '')),
+        h('a', { class: 'btn primary block', href: '#/receiving/' + encodeURIComponent(code) }, icon('inbox', 18), ' ', d.approved ? t('rc_view') : t('rc_start')),
+        h('div', { class: 'list', style: 'margin-top:10px;max-height:46vh;overflow:auto' }, rows.map(r => h('div', { class: 'row' }, h('div', null, h('b', null, r.desc || r.b), h('div', { class: 'muted small ltr' }, r.b + (r.loc ? ' · ' + r.loc : ''))), h('b', null, r.c + ' / ' + r.e))))));
+    } catch (e) { if (my === pv) prev.replaceChildren(errorBox(e, () => preview(code))); }
+  }
+  let shown = '';
+  function draw() {
+    const hit = q ? ALL.filter(c => String(c.code).toLowerCase().includes(q.toLowerCase())) : ALL;
+    if (!ALL.length) return box.replaceChildren(h('div', { class: 'card empty' }, t('rc_no_codes')));
+    const exact = q && ALL.find(c => String(c.code).toLowerCase() === q.toLowerCase()), one = exact || (hit.length === 1 ? hit[0] : null);
+    if (one && one.code !== shown) { shown = one.code; preview(one.code); } else if (!one && shown) { shown = ''; pv++; prev.replaceChildren(); }
+    if (!hit.length) return box.replaceChildren(h('div', { class: 'card empty' }, t('rc_none_match')));
+    box.replaceChildren(h('p', { class: 'muted' }, q ? hit.length + ' ' + t('rc_matches') : t('rc_pick')), h('div', { class: 'grid cards' }, hit.slice(0, 120).map(c => {
+      const pct = c.expected ? Math.min(100, Math.round(c.scanned / c.expected * 100)) : 0;
+      return h('a', { class: 'card code-card', href: '#/receiving/' + encodeURIComponent(c.code) },
+        h('div', { class: 'code-h' }, h('b', { class: 'ltr' }, c.code), badge(c.approved ? t('rc_approved') : t('rc_open'), c.approved ? 'ok' : 'brand')),
+        h('div', { class: 'muted' }, c.lines + ' ' + t('rc_lines') + ' · ' + t('rc_expected') + ' ' + fmt(c.expected)),
+        h('div', { class: 'prog' }, h('i', { style: { width: pct + '%' } })), h('div', { class: 'muted small' }, t('rc_scanned') + ' ' + fmt(c.scanned) + ' (' + pct + '%)'));
+    })));
+  }
   async function load() {
     box.replaceChildren(spinner());
-    try {
-      const r = await api('receivingCodes');
-      if (!r.codes.length) return box.replaceChildren(h('div', { class: 'card empty' }, t('rc_no_codes')));
-      box.replaceChildren(h('p', { class: 'muted' }, t('rc_pick')), h('div', { class: 'grid cards' }, r.codes.map(c => {
-        const pct = c.expected ? Math.min(100, Math.round(c.scanned / c.expected * 100)) : 0;
-        return h('a', { class: 'card code-card', href: '#/receiving/' + encodeURIComponent(c.code) },
-          h('div', { class: 'code-h' }, h('b', { class: 'ltr' }, c.code), badge(c.approved ? t('rc_approved') : t('rc_open'), c.approved ? 'ok' : 'brand')),
-          h('div', { class: 'muted' }, c.lines + ' ' + t('rc_lines') + ' · ' + t('rc_expected') + ' ' + fmt(c.expected)),
-          h('div', { class: 'prog' }, h('i', { style: { width: pct + '%' } })), h('div', { class: 'muted small' }, t('rc_scanned') + ' ' + fmt(c.scanned) + ' (' + pct + '%)'));
-      })));
-    } catch (e) { box.replaceChildren(errorBox(e, load)); }
+    try { const r = await api('receivingCodes'); ALL = r.codes; shown = ''; draw(); } catch (e) { box.replaceChildren(errorBox(e, load)); }
   }
   load();
 }

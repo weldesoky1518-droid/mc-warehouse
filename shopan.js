@@ -271,4 +271,5 @@
     return () => { seq++; Range.subs.delete(onRange); Filt.subs.delete(onFilt); if (fbar._off) fbar._off(); if (bar._off) bar._off(); if (timer) clearInterval(timer); V.reset(); };
   } };
   window.SA_RANGE = Range;
+  window.SAKIT = { Range, rangeBar, tile, kpiRow, card, note, skeleton, legend, dlab, pills };
 })();
