@@ -17,6 +17,7 @@ const I18N = {
     pend_demand: 'مطلوب في أوردرات', returns_area: 'في منطقة المرتجعات', moves: 'آخر الحركات', adjust: 'تسوية', adj_qty: 'الكمية (+/-)', adj_reason: 'السبب', adj_done: 'اتسجلت التسوية',
     not_in_erp: 'الصنف ده مش في تقرير On Hand (رصيده صفر في الـ ERP) — موجود في Shopify بس', opening: 'رصيد البداية', gap_ae: 'فعلي − ERP', erp_shopify: 'ERP − Shopify',
     // receiving
+    rc_search: 'اكتب رقم الإذن', rc_none_match: 'مفيش إذن بالرقم ده', rc_matches: 'إذن مطابق', rc_start: 'ابدأ الاستلام', rc_view: 'اعرض الإذن',
     rc_pick: 'اختار إذن الاستلام', rc_code: 'كود الإذن', rc_lines: 'صنف', rc_expected: 'المتوقع', rc_scanned: 'اتسكان', rc_approved: 'معتمد', rc_open: 'مفتوح', rc_missing: 'ناقص', rc_over: 'زيادة', rc_extra: 'خارج الإذن',
     rc_all: 'الكل', rc_approve: 'اعتماد الاستلام', rc_approve_q: 'تعتمد الإذن؟ هتتسجل الحركات والفروق.', rc_done: 'اتعتمد الإذن', rc_locked: 'الإذن معتمد — مينفعش سكان', rc_no_codes: 'مفيش أذونات. الصق بيانات الإذن في الشيت.',
     st_OK: 'تمام', st_OVER: 'زيادة', st_NOT_IN_LIST: 'مش في الإذن', st_INVALID: 'باركود غلط', st_DUP: 'مكرر', st_UNKNOWN: 'باركود غير معروف', undo: 'تراجع', put_in: 'حطها في', matched: 'مرتبطة بأوردر', unmatched: 'مرتجع مش مسجّل',
