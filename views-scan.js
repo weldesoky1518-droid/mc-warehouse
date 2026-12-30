@@ -62,9 +62,17 @@ function receivingSession(main, code) {
     catch (e) { head.replaceChildren(errorBox(e, load)); }
   }
   function totals() { let e = 0, s = 0, miss = 0, over = 0, extra = 0; const keys = Object.assign({}, S.exp, S.counts); for (const b in keys) { const ex = S.exp[b] ? S.exp[b][0] : 0, c = S.counts[b] || 0; e += ex; s += c; if (!ex) extra += c; else if (c < ex) miss += ex - c; else over += c - ex; } return { e, s, miss, over, extra }; }
+  /* الباركود المقروء ممكن يبقى بصفر زيادة/ناقص عن اللي في الإذن (الإكسل بيشيل الأصفار) — نطابقه على كود الإذن */
+  function matchExp(u) {
+    if (S.exp[u] || !/^\d+$/.test(u)) return u;
+    const z = u.replace(/^0+/, ''), c = [z]; [11, 12, 13, 14].forEach(n => { if (z.length <= n) c.push(z.padStart(n, '0')); });
+    if (u.length > 6) { const d = u.slice(0, -1), dz = d.replace(/^0+/, ''); c.push(d, dz); [11, 12, 13].forEach(n => { if (dz.length <= n) c.push(dz.padStart(n, '0')); }); }
+    return c.find(x => S.exp[x]) || u;
+  }
   function onScan(raw) {
     if (S.approved) { beep('bad'); return; }
-    const upc = raw.trim(); if (!BC_OK.test(upc)) { beep('bad'); fbBox.replaceChildren(feedback('bad', t('st_INVALID'), upc)); return; }
+    let upc = raw.trim(); if (!BC_OK.test(upc)) { beep('bad'); fbBox.replaceChildren(feedback('bad', t('st_INVALID'), upc)); return; }
+    upc = matchExp(upc);
     const ex = S.exp[upc] ? S.exp[upc][0] : 0, c = (S.counts[upc] || 0) + 1; S.counts[upc] = c; recent[upc] = Date.now();
     const st = ex === 0 ? 'NOT_IN_LIST' : (c > ex ? 'OVER' : 'OK'); beep(stTone(st) || 'ok');
     fbBox.replaceChildren(feedback(stTone(st), t('st_' + st) + ' · ' + c + '/' + (ex || '—'), (S.exp[upc] && S.exp[upc][1] ? S.exp[upc][1] + ' · ' : '') + (S.loc[upc] ? t('put_in') + ' ' + S.loc[upc] : upc)));
