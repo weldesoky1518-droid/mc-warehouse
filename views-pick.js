@@ -1,3 +1,5 @@
+Object.assign(I18N.ar, { pk_pics: 'صور', pk_pics_t: 'صور القطع', pk_pics_none: 'مفيش صورة للصنف ده', pk_pics_empty: 'الأوردر ده مفيهوش أصناف' });
+Object.assign(I18N.en || {}, { pk_pics: 'Photos', pk_pics_t: 'Item photos', pk_pics_none: 'No photo', pk_pics_empty: 'No items' });
 /* التحضير (فلتر بالأيام) + الأوردرات الواقفة + الاستثناءات */
 Routes.picking = { icon: 'list', label: 'picking', perm: 'picking', view(main, tab) { return tab === 'held' ? pickingHeld(main) : pickingList(main); } };
 
@@ -62,7 +64,7 @@ function pickingList(main) {
     const url = shopUrl(g.oid, g.order);
     const head = h('header', { class: 'o-head' },
       h('div', { class: 'o-title' }, h('b', { class: 'o-num ltr' }, '#' + g.order), rows.every(r => r.ready !== false) ? h('span', { class: 'badge ok' }, t('pk_ready')) : h('span', { class: 'badge bad' }, t('pk_short_badge')), g.cust ? h('span', { class: 'muted o-cust' }, g.cust) : null),
-      h('div', { class: 'o-acts' }, url ? h('a', { class: 'btn small', target: '_blank', rel: 'noopener', href: url, 'aria-label': t('pk_open_shopify') }, icon('ext', 16), ' Shopify') : null,
+      h('div', { class: 'o-acts' }, h('button', { class: 'btn small', 'aria-label': t('pk_pics_t'), onclick: () => orderPics(g.order) }, icon('camera', 16), ' ', t('pk_pics')), url ? h('a', { class: 'btn small', target: '_blank', rel: 'noopener', href: url, 'aria-label': t('pk_open_shopify') }, icon('ext', 16), ' Shopify') : null,
         h('button', { class: 'icon-btn', 'aria-label': 'more', onclick: () => rowMenu(rows[0], true) }, icon('more', 18))),
       h('div', { class: 'o-prog' }, h('div', { class: 'o-bar' }, bar), cnt, allBtn));
     const body = h('div', { class: 'o-body' }, rows.map(r => lineRow(r, false)));
@@ -79,6 +81,17 @@ function pickingList(main) {
       body.replaceChildren(...rows.map(r => lineRow(r, false))); refresh(); beep('ok'); clearTimeout(flushT); flushT = setTimeout(flush, 700);
     }
     return card;
+  }
+  async function orderPics(num) {
+    const box = h('div', { class: 'pics' }, spinner());
+    modal('#' + num + ' · ' + t('pk_pics_t'), box, close => [h('button', { class: 'btn', onclick: close }, t('close'))]);
+    try {
+      const d = await api('orderImages', { num });
+      if (!d.items.length) return box.replaceChildren(h('div', { class: 'muted' }, t('pk_pics_empty')));
+      box.replaceChildren(...d.items.map(it => h('figure', { class: 'pic' + (it.unful > 0 ? '' : ' done') },
+        it.img ? h('img', { src: pimg(it.img, 360), alt: it.title, loading: 'lazy', onerror: e => e.currentTarget.replaceWith(h('div', { class: 'pic-none' }, t('pk_pics_none'))) }) : h('div', { class: 'pic-none' }, t('pk_pics_none')),
+        h('figcaption', null, h('b', null, it.title), it.variant ? h('div', { class: 'muted small' }, it.variant) : null, h('div', { class: 'muted small ltr' }, it.sku), h('span', { class: 'qty big' + (it.qty > 1 ? ' multi' : '') }, '×' + it.qty)))));
+    } catch (e) { box.replaceChildren(errorBox(e, () => orderPics(num))); }
   }
   const lab = (l, el) => h('label', { class: 'f' }, h('span', null, l), el);
   const mini2 = (l, v) => h('div', { class: 'mini' }, h('div', { class: 'mini-v' }, fmt(v)), h('div', { class: 'mini-l' }, l));

@@ -169,6 +169,8 @@ function beep(kind) {
     if (navigator.vibrate) navigator.vibrate(kind === 'bad' ? [120, 60, 120] : 40);
   } catch (e) {}
 }
+/** رابط صورة الصنف بمقاس مناسب (Shopify CDN بيقبل width) */
+const pimg = (u, w) => u ? u + '?width=' + (w || 240) : '';
 function modal(title, body, actions) {
   const back = h('div', { class: 'modal-back', onclick: e => { if (e.target === back) close(); } });
   const close = () => { back.remove(); document.removeEventListener('keydown', esc); };
