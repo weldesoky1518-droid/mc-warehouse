@@ -461,11 +461,11 @@ html:root:root:root:not([data-theme=light]) .dec-chip.ev{background:var(--tint)}
 .viz-dl-i.on{font-weight:600}
 
 /* صور القطع */
-.pimg{width:96px;height:96px;object-fit:cover;border-radius:12px;background:var(--bg2,#eee);flex:none}
+.pimg{width:96px;height:96px;object-fit:cover;border-radius:12px;background:var(--surface2);flex:none}
 .detail-h{align-items:center}
 .pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.pic{margin:0;border:1px solid var(--line,#e3e3e3);border-radius:14px;overflow:hidden;background:var(--card,#fff)}
+.pic{margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface);color:var(--ink)}
 .pic.done{opacity:.55}
-.pic img,.pic-none{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:var(--bg2,#eee)}
-.pic-none{display:grid;place-items:center;color:var(--muted,#888);font-size:.85rem;text-align:center;padding:8px}
+.pic img,.pic-none{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:var(--surface2)}
+.pic-none{display:grid;place-items:center;color:var(--muted);font-size:.85rem;text-align:center;padding:8px}
 .pic figcaption{padding:8px 10px;display:grid;gap:2px}
