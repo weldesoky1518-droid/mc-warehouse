@@ -75,7 +75,7 @@ Routes.lookup = { icon: 'search', label: 'lookup', perm: 'lookup', view(main, pa
   function detail(d) {
     const kv = (k, v, tone) => h('div', { class: 'kv ' + (tone || '') }, h('div', { class: 'kv-k' }, k), h('div', { class: 'kv-v' }, v));
     const gap = d.gapActualErp;
-    return h('div', { class: 'card detail' }, d.notInErp ? h('div', { class: 'banner warn' }, t('not_in_erp')) : null, h('div', { class: 'detail-h' }, h('div', null, h('h3', null, d.title || d.sku), h('div', { class: 'muted ltr' }, d.sku + ' · ' + d.upc)),
+    return h('div', { class: 'card detail' }, d.notInErp ? h('div', { class: 'banner warn' }, t('not_in_erp')) : null, h('div', { class: 'detail-h' }, d.img ? h('img', { class: 'pimg', src: pimg(d.img, 320), alt: d.title || d.sku, loading: 'lazy', onerror: e => e.currentTarget.remove() }) : null, h('div', null, h('h3', null, d.title || d.sku), h('div', { class: 'muted ltr' }, d.sku + ' · ' + d.upc)),
       h('div', { class: 'bigloc' }, h('small', null, t('location')), h('b', null, d.location || '—'), d.location2 ? h('small', null, t('location2') + ': ' + d.location2) : null)),
       h('div', { class: 'grid kvs' }, d.hasOpening ? kv(t('actual'), fmt(d.actual), 'brand') : null, kv(t('erp'), fmt(d.erp), d.hasOpening ? '' : 'brand'), kv(t('shopify'), fmt(d.shopify)),
         kv(t('pend_demand'), fmt(d.pendingDemand), d.pendingDemand > (d.actual || 0) && d.hasOpening ? 'bad' : ''), kv(t('returns_area'), fmt(d.returnsArea)),

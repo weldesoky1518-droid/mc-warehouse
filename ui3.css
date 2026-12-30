@@ -459,3 +459,13 @@ html:root:root:root:not([data-theme=light]) .dec-chip.ev{background:var(--tint)}
 .sa-chip i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--chip);color:var(--ink);font-style:normal;line-height:1}
 .sa-chip:hover i,.sa-chip:focus-visible i{background:var(--v-red);color:#fff}
 .viz-dl-i.on{font-weight:600}
+
+/* صور القطع */
+.pimg{width:96px;height:96px;object-fit:cover;border-radius:12px;background:var(--bg2,#eee);flex:none}
+.detail-h{align-items:center}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.pic{margin:0;border:1px solid var(--line,#e3e3e3);border-radius:14px;overflow:hidden;background:var(--card,#fff)}
+.pic.done{opacity:.55}
+.pic img,.pic-none{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:var(--bg2,#eee)}
+.pic-none{display:grid;place-items:center;color:var(--muted,#888);font-size:.85rem;text-align:center;padding:8px}
+.pic figcaption{padding:8px 10px;display:grid;gap:2px}
