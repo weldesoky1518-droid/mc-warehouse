@@ -89,7 +89,7 @@ function pickingList(main) {
       const d = await api('orderImages', { num });
       if (!d.items.length) return box.replaceChildren(h('div', { class: 'muted' }, t('pk_pics_empty')));
       box.replaceChildren(...d.items.map(it => h('figure', { class: 'pic' + (it.unful > 0 ? '' : ' done') },
-        it.img ? h('img', { src: pimg(it.img, 360), alt: it.title, loading: 'lazy', onerror: e => e.currentTarget.replaceWith(h('div', { class: 'pic-none' }, t('pk_pics_none'))) }) : h('div', { class: 'pic-none' }, t('pk_pics_none')),
+        it.img ? h('img', { class: 'zoomable', src: pimg(it.img, 360), alt: it.title, loading: 'lazy', onclick: () => lightbox(it.img, it.title + (it.variant ? ' · ' + it.variant : '')), onerror: e => e.currentTarget.replaceWith(h('div', { class: 'pic-none' }, t('pk_pics_none'))) }) : h('div', { class: 'pic-none' }, t('pk_pics_none')),
         h('figcaption', null, h('b', null, it.title), it.variant ? h('div', { class: 'muted small' }, it.variant) : null, h('div', { class: 'muted small ltr' }, it.sku), h('span', { class: 'qty big' + (it.qty > 1 ? ' multi' : '') }, '×' + it.qty)))));
     } catch (e) { box.replaceChildren(errorBox(e, () => orderPics(num))); }
   }

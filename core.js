@@ -171,6 +171,16 @@ function beep(kind) {
 }
 /** رابط صورة الصنف بمقاس مناسب (Shopify CDN بيقبل width) */
 const pimg = (u, w) => u ? u + '?width=' + (w || 240) : '';
+/** عرض صورة بملء الشاشة (ضغطة أو Esc تقفل، والزووم بالقرص شغال على الموبايل) */
+function lightbox(url, alt) {
+  const back = h('div', { class: 'lb', role: 'dialog', 'aria-modal': 'true', 'aria-label': alt || '', onclick: () => close() });
+  const close = () => { back.remove(); document.removeEventListener('keydown', esc, true); };
+  const esc = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } }; document.addEventListener('keydown', esc, true);
+  back.append(h('img', { src: pimg(url, 1600), alt: alt || '', onerror: () => { back.replaceChildren(h('div', { class: 'lb-err' }, t('pk_pics_none'))); } }),
+    h('button', { class: 'lb-x', 'aria-label': t('close'), onclick: e => { e.stopPropagation(); close(); } }, icon('x', 22)),
+    alt ? h('div', { class: 'lb-cap' }, alt) : null);
+  document.body.append(back); return close;
+}
 function modal(title, body, actions) {
   const back = h('div', { class: 'modal-back', onclick: e => { if (e.target === back) close(); } });
   const close = () => { back.remove(); document.removeEventListener('keydown', esc); };
