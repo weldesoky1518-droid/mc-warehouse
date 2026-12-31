@@ -476,3 +476,11 @@ html:root:root:root:not([data-theme=light]) .dec-chip.ev{background:var(--tint)}
 .lb-x{position:fixed;top:max(12px,env(safe-area-inset-top));inset-inline-end:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;cursor:pointer}
 .lb-cap{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:12px;right:12px;text-align:center;color:#fff;font-size:.95rem;text-shadow:0 1px 4px #000;pointer-events:none}
 .lb-err{color:#fff}
+
+/* الدارك مود: القوايم المنسدلة (select) وحقول التاريخ والـ scrollbar الأصلية */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark}}
+:root[data-theme=dark]{color-scheme:dark}
+select,input,textarea{color:var(--ink)}
+select option,select optgroup{background:var(--surface);color:var(--ink)}
+select option:disabled{color:var(--muted)}
